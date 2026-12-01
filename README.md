@@ -14,6 +14,21 @@ Code and documentation are MIT licensed ([LICENSE](LICENSE)). The City GIS data
 is downloaded from public ArcGIS services when you run the project; see
 [DATA-REUSE.md](DATA-REUSE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
+## Common Ground public meetings
+
+Open `/meetings` or choose **Browse public meetings** on the sign-in page.
+The public directory includes a dated selection of agendas and links to the
+organizers’ calendars, hearing instructions and meeting broadcasts. The Center
+Street replay links the real Planning Commission recommendation to its minutes.
+Sample resident and official replies and residency cases are fictional.
+
+This React view uses curated public sources in `frontend/src/meetings.ts`.
+It has no posting, moderation, evidence collection, session dependency or new
+API routes. Future participation requires governance and retention approval
+and server-side eligibility enforcement. Keep public aliases and eligibility
+separate from private evidence. The City boundary alone cannot establish
+occupancy. Recheck the original agenda and minutes before updating a record.
+
 ## Architecture
 
 | Component | Technology | Role |

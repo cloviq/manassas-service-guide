@@ -1,9 +1,20 @@
-import { useEffect, useState } from 'react';
-import App from './App';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import AdminUsers from './AdminUsers';
 import Login, { type Account } from './Login';
+import { Meetings } from './Meetings';
+
+const App = lazy(() => import('./App'));
+
 // The server enforces sessions and roles; this only chooses what to render.
 export default function Root() {
+ const path = window.location.pathname.replace(/\/$/, '');
+ if (path === '/meetings') return <Meetings page="directory"/>;
+ if (path === '/meetings/center-street') return <Meetings page="decision"/>;
+ if (path === '/meetings/eligibility') return <Meetings page="eligibility"/>;
+ return <AccountGuide/>;
+}
+
+function AccountGuide() {
  const [account, setAccount] = useState<Account | null>();
  const [view, setView] = useState<'guide' | 'admin'>('guide');
  useEffect(() => {
@@ -21,5 +32,5 @@ export default function Root() {
  if (account === null) return <Login onSignedIn={signedIn => {setView('guide'); setAccount(signedIn);}}/>;
  const admin = account.role === 'admin';
  const accountBar = <div className="account-bar"><span className="muted">Signed in as <strong>{account.username}</strong>{admin && ' · admin'}</span>{admin && <button type="button" onClick={() => setView(view === 'admin' ? 'guide' : 'admin')}>{view === 'admin' ? 'Back to guide' : 'Manage users'}</button>}<button type="button" onClick={() => void signOut()}>Sign out</button></div>;
- return <>{view === 'admin' && admin && <AdminUsers account={account} accountBar={accountBar}/>}<div hidden={view !== 'guide'}><App accountBar={accountBar}/></div></>;
+ return <>{view === 'admin' && admin && <AdminUsers account={account} accountBar={accountBar}/>}<div hidden={view !== 'guide'}><Suspense fallback={<p role="status">Loading guide…</p>}><App accountBar={accountBar}/></Suspense></div></>;
 }

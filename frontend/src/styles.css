@@ -153,3 +153,5 @@ td .pill {margin-left:8px;}
 .journey-promo {background:#edf4e7;border:1px solid #c9d9bf;border-radius:9px;padding:12px 16px;}
 .journey-promo a {font-weight:650;}
 .journey-promo span {display:block;font-size:12px;color:#48603f;}
+
+.public-meetings-entry { margin: 24px 0; padding: 18px 0; border-top: 1px solid #bacac0; }
