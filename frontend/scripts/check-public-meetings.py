@@ -1,6 +1,6 @@
 """Smoke-test a built Guide on loopback using Chromium and Playwright.
 
-Serve the frontend with npm run preview. Only the sign-in status is stubbed.
+Serve the frontend with npm run preview. The session responses are fixtures.
 The meeting pages must work with every API request blocked.
 """
 import os
@@ -67,11 +67,39 @@ def check(browser, base, width):
     page.reload()
     expect(page.get_by_role("status")).to_have_count(0)
     page.goto(base + "/meetings#remote")
-    expect(page.get_by_role("heading", name="Attend or comment remotely")).to_be_in_viewport()
+    target = page.get_by_role("heading", name="Attend or comment remotely")
+    expect(target).to_be_in_viewport()
+    expect(target).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("link", name="Council meetings and agendas")).to_be_focused()
     assert not api_calls, api_calls
     assert not errors, errors
     context.close()
     print(f"PASS at {width}px: signed-out entry, filter, replay, official links, residency, keyboard and refresh")
+
+
+def check_failed_guide_download(browser, base):
+    context = browser.new_context()
+    page = context.new_page()
+    blocked = []
+    page.route("**/api/auth/me", lambda route: route.fulfill(
+        json={"id": "test", "username": "fixture", "role": "user"}))
+
+    def reject_script(route):
+        blocked.append(route.request.url)
+        route.abort()
+
+    chunk = "**/assets/App-*.js"
+    page.route(chunk, reject_script)
+    page.goto(base)
+    expect(page.get_by_role("heading", name="The service guide could not load")).to_be_visible()
+    assert blocked, "Expected the built Guide chunk to be requested and blocked"
+    expect(page.get_by_role("link", name="Browse public meetings")).to_have_attribute("href", "/meetings")
+    page.unroute(chunk, reject_script)
+    page.get_by_role("button", name="Reload the guide").click()
+    expect(page.get_by_role("heading", name="How can we help?")).to_be_visible()
+    context.close()
+    print("PASS: blocked authenticated Guide chunk shows recovery and reload restores the signed-in view")
 
 
 if __name__ == "__main__":
@@ -80,4 +108,5 @@ if __name__ == "__main__":
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
         for viewport_width in [320, 390, 1280]:
             check(browser, base, viewport_width)
+        check_failed_guide_download(browser, base)
         browser.close()

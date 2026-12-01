@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { bodies, meetings, sources } from './meetings';
+import { bodies, meetings, sources, type Body } from './meetings';
 import './meetings.css';
 
 const meetingDate = new Intl.DateTimeFormat('en-US', {
@@ -11,6 +11,7 @@ const meetingTime = new Intl.DateTimeFormat('en-US', {
 
 function Directory() {
   const [body, setBody] = useState('All public bodies');
+  const showBody = (name: Body) => body === 'All public bodies' || body === name;
   const selected = meetings.filter(meeting => body === 'All public bodies' || meeting.bodies.some(b => b === body));
   return <>
     <h1>Public meetings</h1>
@@ -39,6 +40,7 @@ function Directory() {
           <p className="cg-meta">{meeting.bodies.join(' and ')} · {meeting.type}</p>
           <p>City Hall, 9027 Center Street · {meeting.room}</p>
           <p>{meeting.item}</p>
+          <p><strong>Public comment. </strong>{meeting.participation}</p>
           <div className="cg-links">
             <a href={meeting.agenda} aria-label={'Official agenda for ' + meeting.title}>Official agenda</a>
             {meeting.id === 'center-street' && <a href="/meetings/center-street">Explore the archived decision</a>}
@@ -46,13 +48,21 @@ function Directory() {
         </article>;
       })}
     </section>
-    <section id="remote" className="cg-panel">
-      <h2>Attend or comment remotely</h2>
-      <p>Choose the meeting on its official calendar. Check whether its notice accepts written comments, which office receives them, and the deadline. Each body sets its own procedure.</p>
-      <p>The City’s hearings page lists current hearings and a “Submit a Comment” option. For school matters, check the School Board’s meeting materials and contact information.</p>
-      <div className="cg-links"><a href={sources.hearings}>City hearing notices and comment form</a><a href={sources.board}>School Board meeting information</a></div>
-      <p>To follow along by video, use the broadcaster linked by the organizer. Watching a stream does not register a comment.</p>
-      <div className="cg-links"><a href={sources.councilVideo}>Watch City Council</a><a href={sources.schoolVideo}>Watch the School Board</a></div>
+    <section className="cg-panel" aria-labelledby="remote">
+      <h2 id="remote" tabIndex={-1}>Attend or comment remotely</h2>
+      <p>Find the notice for the meeting you want to attend. It identifies any comment period, accepted methods and deadline. Watching a broadcast does not register a comment.</p>
+      {showBody('City Council') && <section>
+        <h3>City Council</h3><p>Check the Council agenda for Residents’ Time or a public hearing. The meeting center links to the City Clerk for questions about sending remarks.</p>
+        <div className="cg-links"><a href={sources.council}>Council meetings and agendas</a><a href={sources.councilVideo}>Watch City Council</a></div>
+      </section>}
+      {showBody('School Board') && <section>
+        <h3>School Board</h3><p>Use the Board’s meeting information to find its agenda and contact the Board about comment arrangements for that session.</p>
+        <div className="cg-links"><a href={sources.board}>School Board meeting information</a><a href={sources.schoolVideo}>Watch the School Board</a></div>
+      </section>}
+      {(showBody('Planning Commission') || showBody('Architectural Review Board')) && <section>
+        <h3>Land-use hearings</h3><p>For a current Planning Commission or Architectural Review Board hearing, match the case number and body on Community Development’s notice before using its comment form.</p>
+        <a href={sources.hearings}>Community Development hearing notices and comment form</a>
+      </section>}
     </section>
   </>;
 }
@@ -68,6 +78,9 @@ function Decision() {
       <p>At its September 2 hearing, the Commission voted 7–0 to recommend approval of REZ #2026-0002 to City Council. Its recommendations included ten affordable units and advance notice to neighbors before construction. Council makes the rezoning decision.</p>
       <p>This hearing is closed. The official minutes record the motion and vote on pages 10–11.</p>
       <div className="cg-links"><a href={hearing.agenda}>Read the hearing agenda</a><a href={sources.minutes}>Read the Commission minutes</a></div>
+      <h3>Follow the case to City Council</h3>
+      <p>Item 4.2 on the November 9 Council agenda lists the rezoning under ordinance O-2026-1280. For later action, search that number in the City archive and check the Council minutes.</p>
+      <div className="cg-links"><a href={sources.councilRezoningAgenda}>November 9 Council agenda</a><a href={sources.city}>Search Council minutes and later records</a></div>
     </section>
     <section className="cg-preview">
       <p className="cg-kicker">Fictional discussion preview</p>
@@ -126,7 +139,7 @@ export function Meetings({page}: {page: 'directory' | 'decision' | 'eligibility'
     const heading = {directory: 'Public meetings', decision: 'Center Street hearing', eligibility: 'Residency preview'}[page];
     document.title = heading + ' · Manassas Service Guide';
     if (page === 'directory' && window.location.hash === '#remote') {
-      document.getElementById('remote')?.scrollIntoView();
+      document.getElementById('remote')?.focus();
     }
   }, [page]);
 
