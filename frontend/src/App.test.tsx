@@ -218,6 +218,7 @@ test('keeps the landing concise with a prototype pill and full provenance in col
  await user.tab(); expect(screen.getByRole('button', {name: 'Find a service'})).toHaveFocus();
  await user.tab(); expect(screen.getByRole('button', {name: 'Explore map'})).toHaveFocus();
  await user.tab(); expect(screen.getByRole('link', {name: 'Learn waste collection'})).toHaveFocus();
+ await user.tab(); expect(screen.getByRole('link', {name: 'Public meetings'})).toHaveFocus();
  await user.tab(); expect(screen.getByRole('searchbox')).toHaveFocus();
  await user.keyboard('test{Enter}'); await screen.findByText(item.name);
  const about = screen.getByText('About this prototype').closest('details');
