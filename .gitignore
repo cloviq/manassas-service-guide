@@ -31,6 +31,7 @@ catalog/map_expansion_raw/
 catalog/map_expansion_evidence/
 catalog/*.json
 !catalog/sources.json
+!catalog/meeting-passages.json
 
 # Local evidence, credentials and dumps
 backend/relevance-results.json

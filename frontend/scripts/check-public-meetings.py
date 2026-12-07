@@ -1,7 +1,7 @@
 """Smoke-test a built Guide on loopback using Chromium and Playwright.
 
 Serve the frontend with npm run preview. The session responses are fixtures.
-The meeting pages must work with every API request blocked.
+The archive stays readable independently of its public comment threads.
 """
 import os
 from urllib.parse import urlsplit
@@ -39,7 +39,9 @@ def check(browser, base, width):
     def handle_api(route):
         path = urlsplit(route.request.url).path
         api_calls.append(path)
-        if path == "/api/forum/topics":
+        if path.endswith("/passages"):
+            route.fulfill(json={"counts": {"general": 0, "agenda": 1, "recommendation": 2, "council": 0, "participation": 0}, "quotes": {"recommendation": ["advance notice to neighbors"]}})
+        elif path == "/api/forum/topics":
             route.fulfill(json=[topic])
         elif path == "/api/forum/topics/center-street/posts":
             route.fulfill(json={"posts": [], "next_before": None})
@@ -63,11 +65,35 @@ def check(browser, base, width):
     select.focus()
     select.press("p")
     expect(page.get_by_role("article")).to_have_count(1)
-    follow_with_keyboard(page, page.get_by_role("link", name="Read the Center Street decision"))
-    discussion = page.get_by_role("link", name="Discuss Center Street in the forum")
-    expect(discussion).to_be_visible()
-    expect(discussion).to_have_attribute("href", "/forum#center-street")
+    assert not api_calls, api_calls
+    follow_with_keyboard(page, page.get_by_role("link", name="Read meeting record: Center Street apartments and parking garage"))
     expect(page.get_by_role("link", name="Read the Commission minutes")).to_be_visible()
+    check_width(page)
+    follow_with_keyboard(page, page.get_by_role("button", name="Commission recommendation: 2 comments"))
+    margin = page.get_by_role("complementary", name="Comments on Commission recommendation")
+    expect(margin).to_be_focused()
+    expect(margin).to_be_in_viewport()
+    page.get_by_role("button", name="View passage").click()
+    expect(page.locator("#recommendation")).to_be_focused()
+    paragraph = page.locator('[data-passage="recommendation"]')
+    stored = paragraph.locator("mark.cg-stored-quote", has_text="advance notice to neighbors")
+    expect(stored).to_be_visible()
+    stored.click()
+    expect(margin.locator("blockquote.cg-current-quote")).to_have_text("advance notice to neighbors")
+    page.get_by_role("button", name="All section comments").click()
+    page.get_by_role("button", name="View passage").click()
+    paragraph.evaluate("""el => {
+        const range = document.createRange();
+        const start = el.firstChild.textContent.indexOf('ten affordable units');
+        range.setStart(el.firstChild, start);
+        range.setEnd(el.firstChild, start + 'ten affordable units'.length);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }""")
+    page.get_by_role("button", name="Comment on selected text").click()
+    expect(paragraph.locator("mark").filter(has_text="ten affordable units")).to_have_text("ten affordable units")
+    expect(margin).to_be_focused()
     check_width(page)
     page.goto(base + "/meetings#remote")
     target = page.get_by_role("heading", name="Attend or comment remotely")
@@ -75,11 +101,9 @@ def check(browser, base, width):
     expect(target).to_be_focused()
     page.keyboard.press("Tab")
     expect(page.get_by_role("link", name="Council meetings and agendas")).to_be_focused()
-    assert not api_calls, api_calls
-    page.goto(base + "/meetings/center-street")
-    follow_with_keyboard(page, page.get_by_role("link", name="Discuss Center Street in the forum"))
-    expect(page).to_have_url(base + "/forum#center-street")
-    expect(page.get_by_text(topic["question"], exact=True)).to_be_visible()
+    page.goto(base + "/meetings/budget#participation")
+    expect(page.get_by_role("heading", name="School budget goals for FY 2028")).to_be_visible()
+    expect(page.get_by_role("complementary", name="Comments on Public participation")).to_be_visible()
     check_width(page)
     page.goto(base + "/meetings/eligibility")
     expect(page).to_have_url(base + "/forum")

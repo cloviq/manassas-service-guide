@@ -21,10 +21,16 @@ Sign in with a guide account and choose a public display name to contribute.
 The forum stores contributions in PostgreSQL. An author can remove their own
 posts, and an administrator can remove any post.
 
-**Public meetings** opens `/meetings`, which lists selected meeting agendas,
-organizers’ calendars and official comment channels. The Center Street hearing
-includes the recorded decision and a direct link to its community discussion.
-Meeting records are curated in `frontend/src/meetingRecords.ts`.
+**Public meetings** opens the meeting archive. Each record has a community
+discussion alongside the agenda and links to its official sources. Select a
+passage, or highlight part of it, to comment on that text. Replies stay with
+the original comment. Authors and administrators can resolve and reopen a
+thread. Earlier forum posts appear under the meeting’s general discussion.
+
+The meeting records live in `frontend/src/meetingRecords.ts`. The reader and
+API share passage IDs and text in `catalog/meeting-passages.json`. Keep an
+existing passage ID when revising its text so earlier conversations stay
+attached to the section.
 
 ## Architecture
 

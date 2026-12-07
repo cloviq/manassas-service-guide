@@ -4,6 +4,7 @@ FROM rust:1.99-slim-bookworm AS build
 WORKDIR /app/backend
 ENV CARGO_BUILD_JOBS=1
 COPY catalog/sources.json /app/catalog/sources.json
+COPY catalog/meeting-passages.json /app/catalog/meeting-passages.json
 COPY backend/Cargo.toml backend/Cargo.lock ./
 COPY backend/src ./src
 COPY backend/migrations ./migrations

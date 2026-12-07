@@ -28,7 +28,10 @@ unavailable backend produces a retryable error.
 
 ## Structure
 
-- `Forum.tsx` and `Meetings.tsx`: public discussions, meeting agendas and decision records. Signed-in members can publish forum posts under a public name.
+- `Meetings.tsx` lists the archive. `MeetingReader.tsx` pairs each record
+  with its discussion and lets readers quote a passage. `Forum.tsx` links
+  meeting topics to these records. `MeetingComments.tsx` handles public
+  reading, signed-in posting, replies and moderation.
 - `Root.tsx`: routes public pages, checks `/api/auth/me`, shows `Login.tsx` when signed out, and
   switches between the guide and, for admins, `AdminUsers.tsx` (**Manage users**:
   create accounts, change roles, reset passwords, delete). The server enforces

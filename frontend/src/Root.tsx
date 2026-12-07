@@ -3,6 +3,7 @@ import Forum from './Forum';
 import AdminUsers from './AdminUsers';
 import Login, { type Account } from './Login';
 import { Meetings } from './Meetings';
+import { documentPassages, meetings } from './meetingRecords';
 
 const App = lazy(() => import('./App'));
 
@@ -29,10 +30,14 @@ class GuideErrorBoundary extends Component<{children: ReactNode}, {failed: boole
 // The server enforces sessions and roles; this only chooses what to render.
 export default function Root() {
  const path = window.location.pathname.replace(/\/$/, '');
- if (path === '/meetings') return <Meetings page="directory"/>;
- if (path === '/meetings/center-street') return <Meetings page="decision"/>;
+ if (path === '/meetings') return <Meetings/>;
  if (path === '/forum') return <Forum/>;
  if (path === '/meetings/eligibility') return <LegacyForumLink/>;
+ if (path.startsWith('/meetings/')) {
+  const meeting = meetings.find(record => path === '/meetings/' + record.id);
+  if (meeting) return <Meetings key={meeting.id} meeting={meeting}/>;
+  return <main><h1>Meeting not found</h1><a href="/meetings">Browse public meetings</a></main>;
+ }
  return <AccountGuide/>;
 }
 
@@ -43,7 +48,14 @@ function LegacyForumLink() {
 
 export function forumReturnPath(search: string) {
  const next = new URLSearchParams(search).get('next') ?? '';
- return /^\/forum(?:#[a-z0-9-]+)?$/.test(next) ? next : null;
+ if (/^\/forum(?:#[a-z0-9-]+)?$/.test(next)) return next;
+ const match = /^\/meetings\/([a-z0-9-]+)(?:#([a-z0-9-]+))?$/.exec(next);
+ if (!match) return null;
+ const meeting = meetings.find(item => item.id === match[1]);
+ if (!meeting) return null;
+ const section = match[2];
+ if (!section || section === 'general') return next;
+ return documentPassages(meeting.id).some(passage => passage.key === section) ? next : null;
 }
 
 function AccountGuide() {
@@ -77,7 +89,7 @@ function AccountGuide() {
  useEffect(() => {
   if (account && destination) window.location.replace(destination);
  }, [account, destination]);
- if (account && destination) return <main><a href={destination}>Return to the forum</a></main>;
+ if (account && destination) return <main><a href={destination}>Continue to discussion</a></main>;
  if (account === undefined) return <main aria-busy="true"><p role="status">Loading…</p></main>;
  if (account === null) return <Login onSignedIn={signedIn => {setView('guide'); setAccount(signedIn);}}/>;
  const admin = account.role === 'admin';

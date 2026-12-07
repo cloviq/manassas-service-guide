@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import SiteHeader from './SiteHeader';
-import { bodies, meetings, sources, type Body } from './meetingRecords';
+import MeetingReader from './MeetingReader';
+import { bodies, meetings, sources, type Body, type Meeting } from './meetingRecords';
 import './meetings.css';
 
 const meetingDate = new Intl.DateTimeFormat('en-US', {
@@ -42,10 +43,8 @@ function Directory() {
           <h3>{meeting.title}</h3>
           <p className="cg-meta">{meeting.bodies.join(' and ')} · {meeting.type}</p>
           <p>City Hall, 9027 Center Street · {meeting.room}</p>
-          <p>{meeting.item}</p>
-          <p><strong>Public comment.</strong> {meeting.participation}</p>
           <div className="cg-links">
-            {meeting.id === 'center-street' && <a href="/meetings/center-street">Read the Center Street decision</a>}
+            <a href={`/meetings/${meeting.id}`} aria-label={`Read meeting record: ${meeting.title}`}>Read meeting record</a>
             <a href={meeting.agenda} aria-label={'Official agenda for ' + meeting.title}>Official agenda</a>
           </div>
         </article>;
@@ -73,50 +72,14 @@ function Directory() {
   </>;
 }
 
-function Decision() {
-  const hearing = meetings.find(meeting => meeting.id === 'center-street')!;
-  return <>
-    <a className="cg-back" href="/meetings">All public meetings</a>
-    <p className="cg-kicker">Planning Commission · Hearing closed September 2, 2026</p>
-    <h1>{hearing.title}</h1>
-    <p className="cg-lede">The Commission voted 7–0 to recommend rezoning 9007 Center Street. City Council makes the final rezoning decision.</p>
-    <div className="cg-decision-actions">
-      <a className="cg-discuss" href="/forum#center-street">Discuss Center Street in the forum</a>
-      <a href={sources.minutes}>Read the Commission minutes</a>
-    </div>
-    <section className="cg-record" aria-labelledby="decision-record">
-      <h2 id="decision-record">Decision record</h2>
-      <ol>
-        <li>
-          <h3>September 2 · Planning Commission</h3>
-          <p>The Commission recommended approval of REZ #2026-0002 with ten affordable units and advance notice to neighbors before construction. The motion and vote are on pages 10–11 of the minutes.</p>
-          <a href={hearing.agenda}>September 2 hearing agenda</a>
-        </li>
-        <li>
-          <h3>November 9 · City Council</h3>
-          <p>The Council listed the rezoning as item 4.2, ordinance O-2026-1280. Use that ordinance number to find later votes in the Council minutes.</p>
-          <div className="cg-links">
-            <a href={sources.councilRezoningAgenda}>November 9 Council agenda</a>
-            <a href={sources.city}>Search Council minutes</a>
-          </div>
-        </li>
-      </ol>
-    </section>
-    <a href="/meetings#remote">Find current official comment options</a>
-  </>;
-}
-
-export function Meetings({page}: {page: 'directory' | 'decision'}) {
+export function Meetings({meeting}: {meeting?: Meeting}) {
   useEffect(() => {
-    const heading = page === 'directory' ? 'Public meetings' : 'Center Street hearing';
-    document.title = heading + ' · Manassas Service Guide';
-    if (page === 'directory' && window.location.hash === '#remote') {
-      document.getElementById('remote')?.focus();
-    }
-  }, [page]);
+    document.title = (meeting?.title ?? 'Public meetings') + ' · Manassas Service Guide';
+    if (!meeting && window.location.hash === '#remote') document.getElementById('remote')?.focus();
+  }, [meeting]);
 
-  return <main className="cg">
+  return <main className={meeting ? 'cg cg-reader-page' : 'cg'}>
     <SiteHeader current="meetings"/>
-    {page === 'directory' ? <Directory/> : <Decision/>}
+    {meeting ? <MeetingReader key={meeting.id} meeting={meeting}/> : <Directory/>}
   </main>;
 }
