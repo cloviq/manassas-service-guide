@@ -40,8 +40,10 @@ function PassageText({text, excerpt, quotes, onOpen}: {
   return <>{ordered.slice(0, -1).map((start, index) => {
     const end = ordered[index + 1];
     const content = text.slice(start, end);
-    const highlighted = excerpt && excerpt.start >= 0 && excerpt.start <= start && end <= excerpt.start + excerpt.text.length;
     const options = matches.filter(match => match.start <= start && end <= match.start + match.text.length);
+    const highlighted = excerpt && (excerpt.start < 0
+      ? options.some(option => option.text === excerpt.text)
+      : excerpt.start <= start && end <= excerpt.start + excerpt.text.length);
     if (options.length) return <mark key={start} className="cg-stored-quote" data-selected={!!highlighted}
       title={options.length === 1 ? 'Open comments on this quote' : 'Open comments on these quotes'}
       onClick={() => {
@@ -187,6 +189,15 @@ export default function MeetingReader({meeting}: {meeting: Meeting}) {
             {selection?.passage === section.key &&
               <button className="cg-quote-action" onPointerDown={event => event.preventDefault()}
                 onClick={() => showComments(section.key, selection)}>Comment on selected text</button>}
+            {!!quotes[section.key]?.length && <details className="cg-excerpts">
+              <summary>Quoted passages ({quotes[section.key].length})</summary>
+              <ul>{quotes[section.key].map(quoted => <li key={quoted}>
+                <button onClick={() => {
+                  const start = section.text.indexOf(quoted);
+                  showComments(section.key, {text: quoted, start: start === section.text.lastIndexOf(quoted) ? start : -1}, true);
+                }}>{quoted}</button>
+              </li>)}</ul>
+            </details>}
             <SourceLinks meeting={meeting} passage={section.key}/>
           </section>)}
         </div>

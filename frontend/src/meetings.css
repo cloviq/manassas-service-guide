@@ -48,3 +48,6 @@
 .cg-quote-choices { border: 0; padding: 0; margin: 8px 0; }
 .cg-quote-choices legend { font-weight: 600; }
 .cg-quote-choices button { display: block; text-align: left; margin: 4px 0; }
+.cg-excerpts { margin-top: 12px; }
+.cg-excerpts ul { list-style: none; margin: 0; padding: 0; }
+.cg-excerpts button { margin: 2px 0; text-align: left; }

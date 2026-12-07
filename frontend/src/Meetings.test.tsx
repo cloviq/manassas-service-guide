@@ -114,11 +114,20 @@ test('persisted quotes survive reopening and overlapping comments are independen
 });
 
 test('each occurrence of an ambiguous stored quote is marked, and the clicked occurrence is selected', async () => {
-  openPublic('/meetings/center-street', {council: ['Council']});
+  const repeatedQuote = 'Council';
+  openPublic('/meetings/center-street', {council: [repeatedQuote]});
   const paragraph = document.querySelector<HTMLElement>('[data-passage="council"]')!;
   const matches = await within(paragraph).findAllByText('Council', {selector: 'mark'});
   expect(matches.length).toBeGreaterThan(1);
   await userEvent.click(matches[matches.length - 1]);
   expect(matches.map(mark => mark.dataset.selected)).toEqual(matches.map((_, i) => String(i === matches.length - 1)));
   expect(window.location.hash).toBe('#council');
+  const disclosure = screen.getByText('Quoted passages (1)');
+  disclosure.focus();
+  await userEvent.keyboard('{Enter}');
+  const choice = screen.getByRole('button', {name: repeatedQuote});
+  choice.focus();
+  await userEvent.keyboard('{Enter}');
+  expect(matches.every(mark => mark.dataset.selected === 'true')).toBe(true);
+  expect(screen.getByRole('complementary')).toHaveFocus();
 });
