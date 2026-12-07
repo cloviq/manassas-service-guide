@@ -18,7 +18,7 @@ test('collection and recreation groups default to leaves only and request exact 
  await user.click(screen.getByRole('checkbox',{name:'Recreation'}));
  await waitFor(()=>expect(decodeURIComponent(fetcher.mock.calls.at(-1)?.[0] || '')).toContain('layers=streets,snow,leaves,parks,trails,bike_racks,bike_routes'));
  expect(screen.getByRole('checkbox',{name:'Bulk waste area'})).not.toBeChecked();
- await user.click(screen.getByText('Collection guidance · leaves, yard waste & trash'));
+ await user.click(screen.getByText('Collection schedules and sorting'));
  expect(screen.getByRole('link',{name:'Yard waste information'})).toHaveAttribute('href',expect.stringContaining('yard_waste.php'));
 });
 test('renderer supports polygon fills and outlines, points and lines', async()=>{
@@ -46,8 +46,8 @@ test('listing details render source-specific fields with historical dates and se
  const detail=within(await screen.findByRole('region',{name:'Service details'}));
  expect(detail.getByText('Location')).toBeVisible();expect(detail.getByText('Main Street')).toBeVisible();
  expect(detail.getByText(/2020-10-01/)).toBeVisible();expect(detail.getByText(/not current outage or repair status/)).toBeVisible();
- expect(detail.getByRole('link',{name:'Exact source record'})).toHaveAttribute('href','https://example.org/record/1');
- expect(detail.getByRole('link',{name:'Service information'})).toHaveAttribute('href','https://example.org/info');
+ expect(screen.getByRole('link',{name:'Exact source record'})).toHaveAttribute('href','https://example.org/record/1');
+ expect(screen.getByRole('link',{name:'Service information'})).toHaveAttribute('href','https://example.org/info');
  expect(screen.queryByText('private')).not.toBeInTheDocument();
 });
 const collection = {type: 'FeatureCollection', features: [], truncated: false};

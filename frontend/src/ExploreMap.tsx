@@ -34,7 +34,7 @@ export default function ExploreMap({featureId = ''}: {featureId?: string}) {
    map.current=instance;
    instance.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
    instance.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
-   instance.on('error', event => {console.error('Map resource error:', event.error);setMapError(`Map resource unavailable: ${event.error.message}`);});
+   instance.on('error', event => {console.error('Map resource error:', event.error);setMapError('Part of the map could not load. Refresh the page to try again.');});
    instance.on('load', () => {
     instance.addSource('routes',{type:'geojson',data:empty});
     instance.addLayer({id:'areas',type:'fill',source:'routes',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':['get','display_color'],'fill-opacity':0.18}});
@@ -52,7 +52,7 @@ export default function ExploreMap({featureId = ''}: {featureId?: string}) {
     });
     setReady(true);
    });
-  } catch {setMapError('Map rendering unavailable. This browser requires WebGL. Service search still works.');return;}
+  } catch {setMapError('This browser could not display the map. Use Find a service to search by name.');return;}
   return () => {instance.remove();map.current=null;};
  },[]);
  useEffect(() => {
@@ -102,10 +102,10 @@ export default function ExploreMap({featureId = ''}: {featureId?: string}) {
    const collect=(value: unknown):void=>{if(!Array.isArray(value)) return;if(typeof value[0]==='number' && typeof value[1]==='number') points.push(value);else value.forEach(collect);};
    result.features.forEach(f=>{if('coordinates' in f.geometry) collect(f.geometry.coordinates);});
    if(points.length) {const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);instance.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:48,maxZoom:16,duration:0});}
-   setSelected(result.features[0].properties);setSelectionStatus(result.truncated ? 'Selected route has omitted segments.' : 'Selected route highlighted in gold.');
-  }catch {if(!controller.signal.aborted) setSelectionStatus('Could not load selected route geometry. Return to search and try again.');}})();
+   setSelected(result.features[0].properties);setSelectionStatus(result.truncated ? 'Only part of the selected route is shown.' : 'Selected route highlighted in gold.');
+  }catch {if(!controller.signal.aborted) setSelectionStatus('Could not load this route. Return to search and try again.');}})();
   return ()=>controller.abort();
  },[ready,featureId]);
  const legend=mapSources.filter(source=>enabledSources.includes(source.id));
- return <section aria-label="Manassas map" className="map-view"><h1>Explore Manassas</h1><p className="map-note">Published City source records; not live status or verified service eligibility.</p><MapLayers enabled={enabledSources} onChange={changeSources}/><CollectionGuidance/><p role="status">{status}</p>{data.truncated && <p className="notice">Some features omitted. Zoom in to see more complete coverage.</p>}{error && <div role="alert">{error}<button onClick={()=>setRetry(v=>v+1)}>Retry map data</button></div>}{mapError && <p role="alert">{mapError}</p>}<p role="status">{selectionStatus}</p><div ref={host} className="map-canvas" aria-label="Interactive Manassas source map"/><div className="map-legend" aria-label="Map legend">{legend.map(source=><span key={source.id}><i aria-hidden="true" style={{background:source.color}}/>{source.label}</span>)}</div><p className="map-note">Layers are shown together, not merged. Tap an area, point or line for its source. Basemap © OpenStreetMap contributors.</p>{selected && <aside className="map-sheet" aria-label="Selected map feature"><button className="sheet-close" onClick={()=>setSelected(undefined)}>Close map details</button><h2>{selected.name || 'Unnamed source record'}</h2><p>{sourceStyle(selected)?.label || selected.layer}{selected.classification ? ` · ${selected.classification}` : ''}</p><dl><dt>Source dataset</dt><dd>{selected.source_key}</dd><dt>Source record ID</dt><dd>{selected.source_record_id}</dd></dl><SourceDetails details={selected.details} sourceKey={selected.source_key}/><SourceRecordLinks links={selected.links} sourceUrl={selected.source_url}/><p className="map-note">Published geometry only; not live plow activity. Confirm current information with the City.</p></aside>}</section>;
+ return <section aria-label="Manassas map" className="map-view"><h1>Explore Manassas</h1><p className="map-note">Select a place, street or collection area to see its details.</p><MapLayers enabled={enabledSources} onChange={changeSources}/><CollectionGuidance/><p role="status">{status}</p>{data.truncated && <p className="notice">Some features omitted. Zoom in to see more complete coverage.</p>}{error && <div role="alert">{error}<button onClick={()=>setRetry(v=>v+1)}>Retry map data</button></div>}{mapError && <p role="alert">{mapError}</p>}<p role="status">{selectionStatus}</p><div ref={host} className="map-canvas" aria-label="Interactive Manassas source map"/><div className="map-legend" aria-label="Map legend">{legend.map(source=><span key={source.id}><i aria-hidden="true" style={{background:source.color}}/>{source.label}</span>)}</div><p className="map-note">Map data from the City of Manassas.</p>{selected && <aside className="map-sheet" aria-label="Selected map feature"><button className="sheet-close" onClick={()=>setSelected(undefined)}>Close map details</button><h2>{selected.name || 'Unnamed source record'}</h2><p>{sourceStyle(selected)?.label || selected.layer}{selected.classification ? ` · ${selected.classification}` : ''}</p><SourceDetails details={selected.details} sourceKey={selected.source_key}/><SourceRecordLinks links={selected.links} sourceUrl={selected.source_url}/>{selected.layer === 'snow' && <p className="map-note">Snow routes show planned coverage. For current plowing information, contact the City Snowline.</p>}</aside>}</section>;
 }

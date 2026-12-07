@@ -1,5 +1,5 @@
-//! Accounts, cookie sessions and the admin user API. Every route except login,
-//! logout and /healthz requires a session; /api/admin/* additionally requires admin.
+//! Accounts, cookie sessions and the admin user API. Forum readers can browse without a session.
+//! Account, guide and posting operations require a session; admin operations also require an admin role.
 use crate::api::ApiError;
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier, password_hash::SaltString};
 use axum::{
@@ -364,6 +364,7 @@ pub fn with_auth(pool: PgPool, app: Router) -> Router {
     let signed_in = Router::new()
         .route("/api/auth/me", get(me))
         .merge(admin)
+        .merge(crate::forum::member_routes(pool.clone()))
         .merge(app)
         .route_layer(middleware::from_fn_with_state(pool.clone(), require_user));
     Router::new()
@@ -371,6 +372,7 @@ pub fn with_auth(pool: PgPool, app: Router) -> Router {
         .route("/api/auth/logout", post(logout))
         .layer(small_body)
         .route("/healthz", get(health))
+        .merge(crate::forum::public_routes())
         .with_state(pool)
         .merge(signed_in)
 }

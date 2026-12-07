@@ -12,11 +12,11 @@ test('paginates twenty records and resets on query, category, and type changes',
  }); vi.stubGlobal('fetch', fetcher);
  render(<App/>); const user = userEvent.setup();
  await user.click(screen.getByRole('button', {name: 'Search'}));
- expect(await screen.findByRole('status')).toHaveTextContent('Showing 1–20 of 21 resources');
+ expect(await screen.findByRole('status')).toHaveTextContent('Showing 1–20 of 21 results');
  expect(screen.getByRole('button', {name: 'Previous'})).toBeDisabled();
  await user.click(screen.getByRole('button', {name: 'Next'}));
  expect(await screen.findByText('Task 20')).toBeVisible();
- expect(screen.getByRole('status')).toHaveTextContent('Showing 21–21 of 21 resources');
+ expect(screen.getByRole('status')).toHaveTextContent('Showing 21–21 of 21 results');
  expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled();
  await user.click(screen.getByRole('button', {name: 'Previous'}));
  expect(await screen.findByText('Task 0')).toBeVisible();
@@ -29,7 +29,7 @@ test('paginates twenty records and resets on query, category, and type changes',
   expect(await screen.findByText('Task 0')).toBeVisible();
   expect(fetcher.mock.calls.at(-1)?.[0]).toContain('offset=0');
  }
- expect(screen.getByRole('status')).toHaveTextContent('search candidates');
+ expect(screen.getByRole('status')).toHaveTextContent('21 results');
 });
 test.each(['place', 'route', 'outage', 'infrastructure'])('labels %s as a source record, not a service', async record_type => {
  const asset = {...item, record_type, source_key: 'public-gis', source_record_id: '42', attributes: {private_email: 'private@example.org'}};
@@ -40,49 +40,49 @@ test.each(['place', 'route', 'outage', 'infrastructure'])('labels %s as a source
  expect(screen.getByText(record_type, {selector: '.record-type'})).toBeVisible();
  expect(screen.getByRole('link', {name: 'View official source'})).toHaveAttribute('href', asset.official_url);
  await user.click(screen.getByRole('button', {name: 'View details'}));
- expect(await screen.findByText('public-gis')).toBeVisible();
+ await user.click(await screen.findByText('Source details'));
+ expect(screen.getByText('public-gis')).toBeVisible();
  expect(screen.getByText('42')).toBeVisible();
  expect(screen.queryByText('private@example.org')).not.toBeInTheDocument();
- expect(screen.queryByText('Try demo intake for this service')).not.toBeInTheDocument();
- if (record_type === 'outage') expect(screen.getByText(/Historical outage record.*not a live outage/)).toBeVisible();
+ expect(screen.queryByText('Record a request for this service')).not.toBeInTheDocument();
+ if (record_type === 'outage') expect(screen.getByText(/Historical outage record.*current conditions/)).toBeVisible();
 });
-test.each(['hybrid', 'keyword', 'database'])('honestly reports %s search only after a response', async search_mode => {
+test.each(['hybrid', 'keyword', 'database'])('shows results for %s searches without exposing engine diagnostics', async search_mode => {
  vi.stubGlobal('fetch', vi.fn(() => response({items: [item], search_mode})));
- render(<App/>); const user = userEvent.setup();
- expect(screen.queryByText(/Hybrid search|Keyword search|Database browse/)).not.toBeInTheDocument();
- await user.click(screen.getByRole('button', {name: 'Search'}));
- const label = search_mode === 'hybrid' ? 'Hybrid search · keyword + semantic' : search_mode === 'keyword' ? 'Keyword search · semantic matching unavailable' : 'Database browse · no semantic ranking';
- expect(await screen.findByText(label)).toBeVisible();
- expect(screen.getByRole('status')).toHaveTextContent('1 resources shown · total unavailable');
- expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled();
+ render(<App/>);
+ await userEvent.setup().click(screen.getByRole('button', {name: 'Search'}));
+ expect(await screen.findByText(item.name)).toBeVisible();
+ expect(screen.getByRole('status')).toHaveTextContent('1 result shown');
+ expect(screen.queryByText(/semantic ranking|database browse|hybrid search/i)).not.toBeInTheDocument();
+ expect(screen.queryByRole('button', {name: 'Next'})).not.toBeInTheDocument();
 });
 test('service detail intake attaches only the service ID while general help remains separate', async () => {
  const service = {...item, record_type: 'service'};
  const fetcher = vi.fn((url: string, _options?: RequestInit) => response(url === '/api/tickets' ? {id: 'demo-service', demo: true} : url.includes('/test-task') ? service : {items: [service], search_mode: 'hybrid'})); vi.stubGlobal('fetch', fetcher);
  render(<App/>); const user = userEvent.setup(); await user.click(screen.getByRole('button', {name: 'Search'}));
  await user.click(await screen.findByRole('button', {name: 'View details'}));
- await user.click(await screen.findByText('Try demo intake for this service'));
- const intake = within(screen.getByText('Try demo intake for this service').closest('details')!);
+ await user.click(await screen.findByText('Record a request for this service'));
+ const intake = within(screen.getByText('Record a request for this service').closest('details')!);
  await user.type(intake.getByRole('textbox', {name: 'Describe your request'}), 'Service draft');
- await user.click(intake.getByRole('button', {name: 'Create demo ticket'}));
+ await user.click(intake.getByRole('button', {name: 'Save request'}));
  await waitFor(() => expect(fetcher).toHaveBeenLastCalledWith('/api/tickets', expect.objectContaining({body: JSON.stringify({description: 'Service draft', service_id: item.id})})));
- expect(await screen.findByText(/Demo ticket demo-service/)).toBeVisible();
- expect(screen.getByText('Try demo intake')).toBeVisible();
+ expect(await screen.findByText(/Reference number: demo-service/)).toBeVisible();
+ expect(screen.getByText('Record a service request')).toBeVisible();
 });
 test('empty later pages keep truthful counts and allow going back', async () => {
  vi.stubGlobal('fetch', vi.fn((url: string) => response({items: url.includes('offset=20') ? [] : Array.from({length: 20}, (_, i) => ({...item, id: String(i)})), total: url.includes('offset=20') ? 20 : 21, offset: url.includes('offset=20') ? 20 : 0, limit: 20, search_mode: 'database'})));
  render(<App/>); const user = userEvent.setup(); await user.click(screen.getByRole('button', {name: 'Search'}));
  await user.click(await screen.findByRole('button', {name: 'Next'}));
- expect(screen.getByRole('status')).toHaveTextContent('No resources on this page · 20 resources total');
+ expect(screen.getByRole('status')).toHaveTextContent('No more results on this page.');
  expect(screen.getByRole('button', {name: 'Previous'})).toBeEnabled();
  expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled();
 });
 test.each(['place', 'route', 'outage', 'infrastructure'] as const)('intake defense never attaches a %s ID', async record_type => {
  const fetcher = vi.fn(() => response({id: 'general-demo', demo: true})); vi.stubGlobal('fetch', fetcher);
  render(<DemoIntake service={{...item, record_type}}/>); const user = userEvent.setup();
- await user.click(screen.getByText('Try demo intake'));
+ await user.click(screen.getByText('Record a service request'));
  await user.type(screen.getByLabelText('Describe your request'), 'General help');
- await user.click(screen.getByRole('button', {name: 'Create demo ticket'}));
+ await user.click(screen.getByRole('button', {name: 'Save request'}));
  await waitFor(() => expect(fetcher).toHaveBeenLastCalledWith('/api/tickets', expect.objectContaining({body: JSON.stringify({description: 'General help'})})));
 });
 test.each(['', 'Streets & sidewalks'])('empty snow service search offers explicit all-resource discovery preserving category %s', async category => {
@@ -114,7 +114,7 @@ test.each(['', 'Streets & sidewalks'])('empty snow service search offers explici
  expect(Object.fromEntries(params)).toEqual({q: 'snow', category, type: 'all', limit: '20', offset: '0'});
  expect(screen.getByText('route', {selector: '.record-type'})).toBeVisible();
  expect(screen.getByText('Data publisher')).toBeVisible();
- expect(screen.getByRole('status')).toHaveTextContent('Showing 1–1 of 1 search candidates');
+ expect(screen.getByRole('status')).toHaveTextContent('1 result');
  expect(screen.getByRole('link', {name: 'View official source'})).toHaveAttribute('href', route.official_url);
  expect(screen.getByRole('button', {name: 'Show on map'})).toBeVisible();
  expect(screen.queryByText(trash.name)).not.toBeInTheDocument();
@@ -160,8 +160,7 @@ test('search announces loading, empty database fallback, and retryable errors', 
  expect(screen.getByRole('status')).toHaveTextContent('Searching');
  resolve(await response({items: [], search_mode: 'database', warning: 'Search engine unavailable.'}));
  expect(await screen.findByText(/No services found/)).toBeVisible();
- expect(screen.getByText(/Database browse/)).toBeVisible();
- expect(screen.getByText('Search engine unavailable.').closest('details')).not.toHaveAttribute('open');
+ expect(screen.queryByText('Search engine unavailable.')).not.toBeInTheDocument();
  fetcher.mockImplementation(() => Promise.resolve({ok: false} as Response));
  await user.click(screen.getByRole('button', {name: 'Search'}));
  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load services');
@@ -169,12 +168,12 @@ test('search announces loading, empty database fallback, and retryable errors', 
  await user.click(screen.getByRole('button', {name: 'Try again'}));
  expect(fetcher).toHaveBeenCalledTimes(3);
 });
-test('opens API detail with source verification warning and safe source links', async () => {
+test('opens provider instructions and safe source links', async () => {
  const fetcher = vi.fn((url: string) => response(url.includes('/test-task') ? {...item, instructions: 'Follow the provider instructions.'} : {items: [item], search_mode: 'hybrid'})); vi.stubGlobal('fetch', fetcher);
  render(<App/>); const user = userEvent.setup(); await user.click(screen.getByRole('button', {name: 'Search'}));
  await user.click(await screen.findByRole('button', {name: 'View details'}));
  expect(await screen.findByText('Follow the provider instructions.')).toBeVisible();
- expect(screen.getByText(/Source verification pending/)).toBeVisible();
+ expect(screen.queryByText(/Source verification pending/)).not.toBeInTheDocument();
  expect(fetcher).toHaveBeenLastCalledWith('/api/services/test-task', expect.any(Object));
  expect(screen.getByRole('link', {name: 'Source record'})).toHaveAttribute('rel', 'noopener noreferrer');
  await user.click(screen.getByRole('button', {name: 'Close details'}));
@@ -184,13 +183,13 @@ test('submits an explicitly demo general request without browser persistence', a
  const fetcher = vi.fn(() => response({id: 'demo-123', status: 'new', demo: true})); vi.stubGlobal('fetch', fetcher);
  const storage = vi.spyOn(Storage.prototype, 'setItem');
  render(<App/>); const user = userEvent.setup();
- await user.click(screen.getByText('Try demo intake'));
- expect(screen.getByText(/Not sent to the City/)).toBeVisible();
+ await user.click(screen.getByText('Record a service request'));
+ expect(screen.getByText(/To request service from the City, contact the provider directly/)).toBeVisible();
  await user.type(screen.getByLabelText('Describe your request'), 'A test request');
  await user.type(screen.getByLabelText('Email (optional)'), 'test@example.org');
- await user.click(screen.getByRole('button', {name: 'Create demo ticket'}));
+ await user.click(screen.getByRole('button', {name: 'Save request'}));
  await waitFor(() => expect(fetcher).toHaveBeenCalledWith('/api/tickets', expect.objectContaining({method: 'POST', body: JSON.stringify({description: 'A test request', contact_email: 'test@example.org'})})));
- expect(await screen.findByText(/Demo ticket demo-123/)).toBeVisible();
+ expect(await screen.findByText(/Reference number: demo-123/)).toBeVisible();
  expect(screen.getByLabelText('Describe your request')).toHaveValue('');
  expect(screen.getByLabelText('Email (optional)')).toHaveValue('');
  expect(storage).not.toHaveBeenCalled();
@@ -204,26 +203,26 @@ test.each(['javascript:alert(1)', 'data:text/html,bad', '//example.org', 'not-a-
 });
 test('failed demo requests preserve the draft and allow retry without false success', async () => {
  const fetcher = vi.fn(() => Promise.resolve({ok: false} as Response)); vi.stubGlobal('fetch', fetcher);
- render(<App/>); const user = userEvent.setup(); await user.click(screen.getByText('Try demo intake'));
+ render(<App/>); const user = userEvent.setup(); await user.click(screen.getByText('Record a service request'));
  await user.type(screen.getByLabelText('Describe your request'), 'Draft request');
- await user.click(screen.getByRole('button', {name: 'Create demo ticket'}));
- expect(await screen.findByRole('alert')).toHaveTextContent('Could not create demo ticket');
+ await user.click(screen.getByRole('button', {name: 'Save request'}));
+ expect(await screen.findByRole('alert')).toHaveTextContent('Could not save your request');
  expect(screen.getByLabelText('Describe your request')).toHaveValue('Draft request');
- expect(screen.queryByText(/Demo ticket .* created/)).not.toBeInTheDocument();
+ expect(screen.queryByText(/Request saved/)).not.toBeInTheDocument();
 });
-test('keeps the landing concise with a prototype pill and full provenance in collapsed About', async () => {
+test('keyboard users can reach the forum, meetings and service controls from the guide', async () => {
  vi.stubGlobal('fetch', vi.fn(() => response({items: [item], search_mode: 'hybrid'})));
  render(<App/>); const user = userEvent.setup();
- expect(screen.getByText('Independent prototype')).toBeVisible();
+ for (const name of ['Manassas Service Guide', 'Community forum', 'Public meetings']) {
+  await user.tab(); expect(screen.getByRole('link', {name})).toHaveFocus();
+ }
  await user.tab(); expect(screen.getByRole('button', {name: 'Find a service'})).toHaveFocus();
  await user.tab(); expect(screen.getByRole('button', {name: 'Explore map'})).toHaveFocus();
  await user.tab(); expect(screen.getByRole('link', {name: 'Learn waste collection'})).toHaveFocus();
- await user.tab(); expect(screen.getByRole('link', {name: 'Public meetings'})).toHaveFocus();
  await user.tab(); expect(screen.getByRole('searchbox')).toHaveFocus();
- await user.keyboard('test{Enter}'); await screen.findByText(item.name);
- const about = screen.getByText('About this prototype').closest('details');
- expect(about).not.toHaveAttribute('open');
- expect(screen.getByRole('link', {name: 'Test task — source', hidden: true}).closest('details')).toBe(about);
+ await user.keyboard('test{Enter}');
+ expect(await screen.findByText(item.name)).toBeVisible();
+ expect(screen.getByRole('link', {name: 'Official service information'})).toHaveAttribute('href', item.official_url);
 });
 test('detail loading failures stay local and are retryable', async () => {
  let resolve!: (value: Response) => void;
@@ -249,15 +248,15 @@ test('late search responses cannot replace the most recent results', async () =>
 });
 test('demo intake blocks blank drafts and duplicate submissions while pending', async () => {
  let resolve!: (value: Response) => void; const fetcher = vi.fn(() => new Promise<Response>(r => {resolve = r;})); vi.stubGlobal('fetch', fetcher);
- render(<App/>); const user = userEvent.setup(); await user.click(screen.getByText('Try demo intake'));
- expect(screen.getByRole('button', {name: 'Create demo ticket'})).toBeDisabled();
+ render(<App/>); const user = userEvent.setup(); await user.click(screen.getByText('Record a service request'));
+ expect(screen.getByRole('button', {name: 'Save request'})).toBeDisabled();
  await user.type(screen.getByLabelText('Describe your request'), '  ');
- expect(screen.getByRole('button', {name: 'Create demo ticket'})).toBeDisabled();
+ expect(screen.getByRole('button', {name: 'Save request'})).toBeDisabled();
  await user.type(screen.getByLabelText('Describe your request'), 'Test');
- await user.click(screen.getByRole('button', {name: 'Create demo ticket'}));
- expect(screen.getByRole('button', {name: 'Creating…'})).toBeDisabled();
+ await user.click(screen.getByRole('button', {name: 'Save request'}));
+ expect(screen.getByRole('button', {name: 'Saving…'})).toBeDisabled();
  resolve(await response({id: 'demo-456', status: 'new', demo: true}));
- expect(await screen.findByText(/Demo ticket demo-456/)).toBeVisible();
+ expect(await screen.findByText(/Reference number: demo-456/)).toBeVisible();
  expect(fetcher).toHaveBeenCalledTimes(1);
 });
 

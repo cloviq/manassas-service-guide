@@ -25,9 +25,9 @@ with sync_playwright() as p:
    expect(page.get_by_role('checkbox',name=name,exact=True)).to_be_checked()
   expect(page.get_by_role('checkbox',name='Second Run Route',exact=True)).not_to_be_checked()
   page.get_by_role('checkbox',name='Watersheds',exact=True).check()
-  page.get_by_text('Collection guidance · leaves, yard waste & trash',exact=True).click()
+  page.get_by_text('Collection schedules and sorting',exact=True).click()
   expect(page.get_by_role('link',name='Yard waste information',exact=True)).to_be_visible()
-  expect(page.get_by_role('link',name='Trash schedule',exact=True)).to_be_visible()
+  expect(page.get_by_role('link',name='Find my trash schedule',exact=True)).to_be_visible()
   page.wait_for_timeout(1500)
   metrics=page.locator('.map-toggles').evaluate('''e=>({width:innerWidth,document:document.documentElement.scrollWidth,targets:[...e.querySelectorAll('label')].map(l=>({name:l.innerText,width:l.getBoundingClientRect().width,height:l.getBoundingClientRect().height}))})''')
   assert metrics['document']<=width,metrics

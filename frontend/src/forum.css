@@ -1,0 +1,21 @@
+.forum { max-width: 900px; }
+.forum .forum-content { padding-block: 16px 40px; }
+.forum-content:focus { outline: none; }
+.forum h1 { margin: 20px 0 10px; text-wrap: balance; }
+.forum .forum-lede { color: #415a50; font-size: 1.1rem; line-height: 1.55; max-width: 62ch; margin: 0 0 12px; }
+.forum-topics { margin-top: 28px; display: grid; gap: 12px; }
+.forum-topics article { margin: 0; border-left: 4px solid #438376; }
+.forum-topics h2 { margin: 4px 0; font-size: 1.28rem; }
+.forum-topics h2 a { color: #174f43; padding: 4px 0; }
+.forum-topics article p { margin: 4px 0; }
+.forum-count, .forum-byline time, .forum-composer small { font-size: .85rem; color: #4d6259; }
+.forum-conversation { margin: 28px 0 20px; padding-top: 20px; border-top: 1px solid #c9d9cf; }
+.forum-conversation h2, .forum-composer h3 { margin: 0 0 12px; }
+.forum-byline, .forum-remove { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; }
+.forum-post p { white-space: pre-wrap; color: #293d35; }
+.forum-remove-link { font-size: .85rem; }
+.forum-composer { padding: clamp(16px, 3vw, 24px); background: #e8f0e9; border-radius: 12px; display: grid; gap: 6px; }
+.forum-composer input { max-width: 23rem; }
+.forum-composer small { margin-bottom: 10px; }
+.forum-composer button { justify-self: start; margin-top: 8px; }
+.forum-sign-in { display: inline-flex; background: #17675e; color: #fff; font-weight: 650; padding: 11px 18px; border-radius: 9px; text-decoration: none; }
