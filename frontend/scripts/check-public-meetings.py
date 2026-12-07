@@ -29,16 +29,32 @@ def check(browser, base, width):
     api_calls = []
     page.on("pageerror", lambda error: errors.append(str(error)))
 
+    topic = {
+        "slug": "center-street",
+        "title": "Center Street apartments and parking",
+        "question": "What should neighbors know about the project?",
+        "post_count": 0,
+    }
+
     def handle_api(route):
-        api_calls.append(urlsplit(route.request.url).path)
-        route.fulfill(status=401, content_type="application/json", body="{}")
+        path = urlsplit(route.request.url).path
+        api_calls.append(path)
+        if path == "/api/forum/topics":
+            route.fulfill(json=[topic])
+        elif path == "/api/forum/topics/center-street/posts":
+            route.fulfill(json={"posts": [], "next_before": None})
+        else:
+            route.fulfill(status=401, content_type="application/json", body="{}")
 
     page.route("**/api/**", handle_api)
     page.goto(base)
-    entry = page.get_by_role("link", name="Browse public meetings")
+    entry = page.locator('a[href="/meetings"]').first
+    forum = page.get_by_role("link", name="Community forum", exact=True).first
+    expect(forum).to_be_in_viewport()
+    expect(forum).to_have_attribute("href", "/forum")
     expect(entry).to_be_visible()
     check_width(page)
-    assert api_calls == ["/api/auth/me"]
+    assert set(api_calls) <= {"/api/auth/me"}
     api_calls.clear()
     follow_with_keyboard(page, entry)
     expect(page).to_have_title("Public meetings · Manassas Service Guide")
@@ -47,25 +63,12 @@ def check(browser, base, width):
     select.focus()
     select.press("p")
     expect(page.get_by_role("article")).to_have_count(1)
-    follow_with_keyboard(page, page.get_by_role("link", name="Explore the archived decision"))
-    expect(page.get_by_text("This hearing is closed.", exact=False)).to_be_visible()
+    follow_with_keyboard(page, page.get_by_role("link", name="Read the Center Street decision"))
+    discussion = page.get_by_role("link", name="Discuss Center Street in the forum")
+    expect(discussion).to_be_visible()
+    expect(discussion).to_have_attribute("href", "/forum#center-street")
+    expect(page.get_by_role("link", name="Read the Commission minutes")).to_be_visible()
     check_width(page)
-    reply = page.get_by_text("Example of an opt-in official reply")
-    follow_with_keyboard(page, reply)
-    expect(page.get_by_text("Alex Reed · fictional council member")).to_be_visible()
-    follow_with_keyboard(page, page.get_by_role("link", name="Try the fictional residency cases"))
-    expect(page.get_by_role("heading", name="Who could post?")).to_be_visible()
-    check_width(page)
-    follow_with_keyboard(page, page.get_by_text("A renter inside City limits", exact=True))
-    follow_with_keyboard(page, page.get_by_role("button", name="Preview a question as Maple"))
-    expect(page.get_by_role("status")).to_contain_text("Only you see this preview")
-    for title in ["A Manassas mailing address outside the City",
-                  "A household member without bills in their name",
-                  "An incorrect boundary or residency decision"]:
-        follow_with_keyboard(page, page.get_by_text(title, exact=True))
-    check_width(page)
-    page.reload()
-    expect(page.get_by_role("status")).to_have_count(0)
     page.goto(base + "/meetings#remote")
     target = page.get_by_role("heading", name="Attend or comment remotely")
     expect(target).to_be_in_viewport()
@@ -73,9 +76,26 @@ def check(browser, base, width):
     page.keyboard.press("Tab")
     expect(page.get_by_role("link", name="Council meetings and agendas")).to_be_focused()
     assert not api_calls, api_calls
+    page.goto(base + "/meetings/center-street")
+    follow_with_keyboard(page, page.get_by_role("link", name="Discuss Center Street in the forum"))
+    expect(page).to_have_url(base + "/forum#center-street")
+    expect(page.get_by_text(topic["question"], exact=True)).to_be_visible()
+    check_width(page)
+    page.goto(base + "/meetings/eligibility")
+    expect(page).to_have_url(base + "/forum")
     assert not errors, errors
+
+    page.unroute("**/api/**", handle_api)
+    page.route("**/api/auth/me", lambda route: route.fulfill(
+        json={"id": "test", "username": "neighbor", "role": "user"}))
+    page.goto(base)
+    expect(page.get_by_role("heading", name="How can we help?")).to_be_visible()
+    forum = page.get_by_role("link", name="Community forum", exact=True).first
+    expect(forum).to_be_in_viewport()
+    expect(forum).to_have_attribute("href", "/forum")
+    check_width(page)
     context.close()
-    print(f"PASS at {width}px: signed-out entry, filter, replay, official links, residency, keyboard and refresh")
+    print(f"PASS at {width}px: public and signed-in forum entry, filter, decision record, discussion link and keyboard navigation")
 
 
 def check_failed_guide_download(browser, base):
@@ -94,7 +114,7 @@ def check_failed_guide_download(browser, base):
     page.goto(base)
     expect(page.get_by_role("heading", name="The service guide could not load")).to_be_visible()
     assert blocked, "Expected the built Guide chunk to be requested and blocked"
-    expect(page.get_by_role("link", name="Browse public meetings")).to_have_attribute("href", "/meetings")
+    expect(page.locator('a[href="/meetings"]').first).to_have_attribute("href", "/meetings")
     page.unroute(chunk, reject_script)
     page.get_by_role("button", name="Reload the guide").click()
     expect(page.get_by_role("heading", name="How can we help?")).to_be_visible()

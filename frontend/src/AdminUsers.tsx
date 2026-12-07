@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Account } from './Login';
+import SiteHeader from './SiteHeader';
 interface UserRow extends Account { created_at: string }
 const emptyForm = {username: '', password: '', role: 'user'};
 async function request(url: string, init: RequestInit = {}) {
@@ -43,13 +44,13 @@ export default function AdminUsers({account, accountBar}: {account: Account; acc
   setResetId(''); setResetPassword('');
  }, `Password updated for ${user.username}.${user.id === account.id ? '' : ' Their other sessions were signed out.'}`);
  const remove = (user: UserRow) => {
-  if (!window.confirm(`Delete ${user.username}? They will be signed out immediately.`)) return;
+  if (!window.confirm(`Delete ${user.username}? This permanently removes their account and all their forum posts, and signs them out immediately.`)) return;
   void run(() => request(`/api/admin/users/${user.id}`, {method: 'DELETE'}), `Deleted ${user.username}.`);
  };
- return <main className="admin"><header><span className="wordmark">MANASSAS / SERVICE GUIDE</span><span className="pill">Admin</span>{accountBar}</header><h1>Manage users</h1>
+ return <main className="admin"><SiteHeader current="home"/>{accountBar}<h1>Manage users</h1>
   <section className="card" aria-labelledby="create-title"><h2 id="create-title">Create a user</h2><form className="admin-create" autoComplete="off" onSubmit={e => {e.preventDefault(); void createUser();}}>
    <div><label htmlFor="new-username">Username</label><input id="new-username" autoCapitalize="none" spellCheck={false} required minLength={3} maxLength={64} pattern="[A-Za-z0-9._\-]+" title="Letters, digits, '.', '_' or '-'" value={form.username} onChange={e => setForm({...form, username: e.target.value})}/></div>
-   <div><label htmlFor="new-password">Password</label><div className="inline-field"><input id="new-password" autoComplete="new-password" spellCheck={false} required minLength={12} maxLength={256} value={form.password} onChange={e => setForm({...form, password: e.target.value})}/><button type="button" onClick={() => setForm({...form, password: generatePassword()})}>Generate</button></div><p className="hint">At least 12 characters. Shown in plain text so you can share it.</p></div>
+   <div><label htmlFor="new-password">Password</label><div className="inline-field"><input id="new-password" autoComplete="new-password" spellCheck={false} required minLength={12} maxLength={256} value={form.password} onChange={e => setForm({...form, password: e.target.value})}/><button type="button" onClick={() => setForm({...form, password: generatePassword()})}>Generate</button></div><p className="hint">Use at least 12 characters.</p></div>
    <div><label htmlFor="new-role">Role</label><select id="new-role" value={form.role} onChange={e => setForm({...form, role: e.target.value})}><option value="user">User</option><option value="admin">Admin</option></select></div>
    <button className="primary" disabled={pending}>Create user</button>
   </form></section>

@@ -155,3 +155,28 @@ td .pill {margin-left:8px;}
 .journey-promo span {display:block;font-size:12px;color:#48603f;}
 
 .public-meetings-entry { margin: 24px 0; padding: 18px 0; border-top: 1px solid #bacac0; }
+
+.site-header {
+  border-bottom: 1px solid #bacbc0;
+  padding-bottom: 14px;
+  gap: 4px 20px;
+}
+.site-name { font-size: 1.05rem; font-weight: 750; letter-spacing: -.035em; color: #153c34; }
+.site-header a { text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.site-nav a { color: #33564c; font-size: .9rem; font-weight: 600; }
+.site-header a:hover, .site-nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: .35em; }
+.home { max-width: 1024px; }
+.home-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); gap: clamp(24px, 6vw, 72px); margin: clamp(28px, 6vw, 64px) 0; align-items: start; }
+.home-community h1 { margin: 0 0 24px; font-size: clamp(2.1rem, 5vw, 3.45rem); color: #163c32; }
+.home-destination { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 18px 0; margin: 0; border-top: 1px solid #bfd1c6; color: #174c40; text-decoration: none; }
+.home-destination strong { display: block; font-size: 1.3rem; letter-spacing: -.025em; }
+.home-destination span span { display: block; color: #4c645a; margin-top: 5px; }
+.home-destination:hover strong { text-decoration: underline; }
+.home-destination [aria-hidden] { font-size: 1.5rem; }
+.home .login-card { margin: 0; padding: clamp(18px, 3vw, 28px); }
+.home .login-card h2 { font-size: 1.4rem; }
+.home-footer { color: #52665c; font-size: .82rem; padding-top: 16px; border-top: 1px solid #cedad1; }
+@media (max-width: 680px) {
+  .home-layout { grid-template-columns: 1fr; }
+}

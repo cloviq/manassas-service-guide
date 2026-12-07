@@ -14,20 +14,17 @@ Code and documentation are MIT licensed ([LICENSE](LICENSE)). The City GIS data
 is downloaded from public ArcGIS services when you run the project; see
 [DATA-REUSE.md](DATA-REUSE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-## Common Ground public meetings
+## Community forum and public meetings
 
-Open `/meetings` or choose **Browse public meetings** on the sign-in page.
-The public directory includes a dated selection of agendas and links to the
-organizers’ calendars, hearing instructions and meeting broadcasts. The Center
-Street replay links the real Planning Commission recommendation to its minutes.
-Sample resident and official replies and residency cases are fictional.
+Choose **Community forum** on the homepage or visit `/forum` to read discussions.
+Sign in with a guide account and choose a public display name to contribute.
+The forum stores contributions in PostgreSQL. An author can remove their own
+posts, and an administrator can remove any post.
 
-This React view uses curated public sources in `frontend/src/meetings.ts`.
-It has no posting, moderation, evidence collection, session dependency or new
-API routes. Future participation requires governance and retention approval
-and server-side eligibility enforcement. Keep public aliases and eligibility
-separate from private evidence. The City boundary alone cannot establish
-occupancy. Recheck the original agenda and minutes before updating a record.
+**Public meetings** opens `/meetings`, which lists selected meeting agendas,
+organizers’ calendars and official comment channels. The Center Street hearing
+includes the recorded decision and a direct link to its community discussion.
+Meeting records are curated in `frontend/src/meetingRecords.ts`.
 
 ## Architecture
 
@@ -131,8 +128,9 @@ to target a specific Docker context without changing your global default.
 
 ## Accounts and administration
 
-Every `/api` route except sign-in and sign-out requires a
-signed-in account; `/api/admin/*` also requires the `admin` role.
+Anyone can read forum topics and posts. Posting, removing a post, and using
+the service or map API require a signed-in account. The administration API
+also requires the admin role.
 
 - Accounts are stored in PostgreSQL (`users`, migration 0004) with Argon2id
   password hashes. Passwords must be 12–256 characters.

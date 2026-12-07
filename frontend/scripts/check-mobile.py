@@ -21,7 +21,7 @@ with sync_playwright() as p:
                 page.get_by_role('button', name='Search', exact=True).click()
                 page.wait_for_function("!document.querySelector('[role=status]').textContent.includes('Searching')")
             if state == 'intake':
-                page.get_by_text('Try demo intake', exact=True).click()
+                page.get_by_text('Record a service request', exact=True).click()
             metrics = page.evaluate('''() => ({
               viewport: innerWidth, document: document.documentElement.scrollWidth,
               controls: [...document.querySelectorAll('button, input, textarea, select, summary, a')]

@@ -37,6 +37,7 @@ impl TicketInput {
 pub mod api;
 pub mod auth;
 pub mod catalog;
+mod forum;
 pub mod map;
 pub mod projection;
 pub mod registry;

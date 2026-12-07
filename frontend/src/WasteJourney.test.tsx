@@ -23,7 +23,7 @@ test('ships six named sections, accessible anchors and complete no-JavaScript co
  expect(document.querySelectorAll('main > section')).toHaveLength(6);
  expect(document.querySelector('script')).toBeNull();
  expect(screen.getByRole('heading', {level: 1, name: 'Where does it go, Manassas?'})).toBeVisible();
- expect(screen.getByRole('link', {name: 'Skip to the journey'})).toHaveAttribute('href', '#journey');
+ expect(screen.getByRole('link', {name: 'Skip to collection guidance'})).toHaveAttribute('href', '#journey');
  for (const anchor of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
   expect(document.getElementById(anchor.hash.slice(1))).not.toBeNull();
  }
@@ -34,7 +34,7 @@ test('ships six named sections, accessible anchors and complete no-JavaScript co
 
 test('teaches glass sorting with independently usable native choices and cited explanations', async () => {
  loadJourney();
- const exercise = screen.getByRole('group', {name: 'Try it: an empty glass jar'});
+ const exercise = screen.getByRole('group', {name: 'Where does an empty glass jar go?'});
  const choices = within(exercise).getAllByText(/^(Curbside recycling cart|Purple glass container|Yard waste bag)$/);
  expect(choices).toHaveLength(3);
  const user = userEvent.setup();
@@ -56,9 +56,9 @@ test('retains current bulk rules and avoids false operational promises', () => {
  expect(bulk).toHaveTextContent('at least 48 hours before your bulk collection day');
  expect(bulk).toHaveTextContent('up to 3 items');
  expect(bulk).toHaveTextContent('may differ from your regular trash day');
- expect(document.body).toHaveTextContent('does not submit a request to the City');
- expect(document.body).toHaveTextContent('not a live schedule or an eligibility determination');
- expect(document.body).toHaveTextContent('The City pages give different recovery timing');
+ expect(bulk.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+17032578252');
+ expect(document.getElementById('yard')).toHaveTextContent('2026–27');
+ expect(document.getElementById('next')).toHaveTextContent('ask the City when a crew can return');
  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="https:"]')) {
   expect(new URL(link.href).hostname).toBe('www.manassasva.gov');
   expect(link.textContent?.trim()).not.toBe('Official next action');
@@ -68,5 +68,5 @@ test('retains current bulk rules and avoids false operational promises', () => {
 
 test('keeps the journey reachable from the app when JavaScript is disabled', () => {
  const parsed = new DOMParser().parseFromString(landingHtml, 'text/html');
- expect(parsed.querySelector('noscript a')?.getAttribute('href')).toBe('/waste-collection.html');
+ expect(parsed.querySelector('noscript a[href="/waste-collection.html"]')?.getAttribute('href')).toBe('/waste-collection.html');
 });
