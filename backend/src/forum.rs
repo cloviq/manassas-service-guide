@@ -3,10 +3,14 @@ use axum::{
     Extension, Json, Router,
     extract::{DefaultBodyLimit, Path, Query, State},
     http::StatusCode,
-    routing::{delete, get, post},
+    routing::{delete, get, patch, post},
 };
 use serde::{Deserialize, Serialize};
-use sqlx::{FromRow, PgPool};
+use sqlx::{FromRow, PgPool, Postgres, Transaction};
+use std::{
+    collections::{BTreeMap, HashSet},
+    sync::LazyLock,
+};
 use uuid::Uuid;
 
 #[derive(Serialize, FromRow)]
@@ -23,16 +27,24 @@ struct Post {
     alias: String,
     body: String,
     created_at: String,
+    passage: Option<String>,
+    quote: Option<String>,
+    parent_id: Option<i32>,
+    deleted: bool,
+    resolved: bool,
 }
 
 #[derive(Serialize)]
 struct Page {
     posts: Vec<Post>,
+    parents: Vec<Post>,
     next_before: Option<i32>,
 }
 
 #[derive(Deserialize)]
 struct Cursor {
+    quote: Option<String>,
+    passage: Option<String>,
     before: Option<i32>,
 }
 
@@ -50,9 +62,19 @@ struct NewPost {
     alias: Option<String>,
     body: String,
     request_id: Uuid,
+    passage: Option<String>,
+    quote: Option<String>,
+    parent_id: Option<i32>,
 }
 
-const FIELDS: &str = "p.id, a.alias, p.body,
+type Passages = BTreeMap<String, BTreeMap<String, String>>;
+static PASSAGES: LazyLock<Passages> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../catalog/meeting-passages.json"))
+        .expect("valid meeting passages")
+});
+
+const FIELDS: &str = "p.id, CASE WHEN p.body IS NULL THEN '' ELSE a.alias END AS alias,
+    coalesce(p.body, '') AS body, p.passage, p.quote, p.parent_id, p.resolved, p.body IS NULL AS deleted,
     to_char(p.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS created_at";
 
 fn missing_topic() -> ApiError {
@@ -83,16 +105,49 @@ async fn posts(
     if !exists {
         return Err(missing_topic());
     }
+    if let Some(key) = cursor.passage.as_deref() {
+        if key != "general"
+            && !PASSAGES
+                .get(&slug)
+                .is_some_and(|sections| sections.contains_key(key))
+        {
+            return Err(ApiError(
+                StatusCode::BAD_REQUEST,
+                "Unknown document section.",
+            ));
+        }
+    }
+    if let Some(quote) = &cursor.quote {
+        if cursor.passage.as_deref().is_none_or(|key| key == "general")
+            || !(1..=500).contains(&quote.chars().count())
+            || quote.trim().is_empty()
+        {
+            return Err(ApiError(
+                StatusCode::BAD_REQUEST,
+                "Select a quotation within a document section.",
+            ));
+        }
+    }
     const PAGE_SIZE: usize = 25;
+    let mut tx = pool.begin().await?;
+    sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        .execute(&mut *tx)
+        .await?;
     let mut posts: Vec<Post> = sqlx::query_as(&format!(
-        "SELECT {FIELDS} FROM forum_posts p JOIN forum_profiles a ON a.user_id=p.author_id
-         WHERE p.topic=$1 AND p.body IS NOT NULL AND ($2::int IS NULL OR p.id < $2)
-         ORDER BY p.id DESC LIMIT $3"
+        "SELECT {FIELDS} FROM forum_posts p LEFT JOIN forum_profiles a ON a.user_id=p.author_id
+         WHERE p.topic=$1 AND ($2::int IS NULL OR p.id < $2)
+           AND ($3::text IS NULL OR coalesce(p.passage,'general')=$3)
+           AND ($4::text IS NULL OR p.quote=$4)
+           AND (p.body IS NOT NULL OR EXISTS
+             (SELECT 1 FROM forum_posts r WHERE r.parent_id=p.id AND r.body IS NOT NULL))
+         ORDER BY p.id DESC LIMIT $5"
     ))
-    .bind(slug)
+    .bind(&slug)
     .bind(cursor.before)
+    .bind(cursor.passage)
+    .bind(cursor.quote)
     .bind((PAGE_SIZE + 1) as i64)
-    .fetch_all(&pool)
+    .fetch_all(&mut *tx)
     .await?;
     let next_before = if posts.len() > PAGE_SIZE {
         posts.truncate(PAGE_SIZE);
@@ -100,7 +155,78 @@ async fn posts(
     } else {
         None
     };
-    Ok(Json(Page { posts, next_before }))
+
+    // A reply can arrive many pages after its root. Include off-page roots separately
+    // so the cursor still tracks exactly the posts in this page.
+    let ids: HashSet<_> = posts.iter().map(|p| p.id).collect();
+    let missing: Vec<_> = posts
+        .iter()
+        .filter_map(|p| p.parent_id)
+        .filter(|id| !ids.contains(id))
+        .collect();
+    let parents = if missing.is_empty() {
+        Vec::new()
+    } else {
+        sqlx::query_as(&format!(
+            "SELECT {FIELDS} FROM forum_posts p
+             LEFT JOIN forum_profiles a ON a.user_id=p.author_id
+             WHERE p.topic=$1 AND p.id=ANY($2) ORDER BY p.id DESC"
+        ))
+        .bind(slug)
+        .bind(missing)
+        .fetch_all(&mut *tx)
+        .await?
+    };
+    tx.commit().await?;
+    Ok(Json(Page {
+        posts,
+        parents,
+        next_before,
+    }))
+}
+
+#[derive(Serialize)]
+struct SectionCounts {
+    counts: BTreeMap<String, i64>,
+    quotes: BTreeMap<String, Vec<String>>,
+}
+
+async fn passage_counts(
+    State(pool): State<PgPool>,
+    Path(topic): Path<String>,
+) -> Result<Json<SectionCounts>, ApiError> {
+    let sections = PASSAGES.get(&topic).ok_or_else(missing_topic)?;
+    let mut counts: BTreeMap<_, _> = sections.keys().cloned().map(|key| (key, 0)).collect();
+    counts.insert("general".into(), 0);
+    let mut quotes: BTreeMap<_, _> = counts
+        .keys()
+        .cloned()
+        .map(|key| (key, Vec::new()))
+        .collect();
+    let active: Vec<(String, i64, Vec<String>)> = sqlx::query_as(
+        "WITH visible AS (
+            SELECT coalesce(passage,'general') AS section, quote, parent_id, id FROM forum_posts
+            WHERE topic=$1 AND body IS NOT NULL
+         ), totals AS (
+            SELECT section, count(*) AS amount FROM visible GROUP BY section
+         ), distinct_quotes AS (
+            SELECT section, quote, max(id) AS latest FROM visible
+            WHERE parent_id IS NULL AND quote IS NOT NULL GROUP BY section, quote
+         )
+         SELECT totals.section, amount, ARRAY(
+            SELECT quote FROM distinct_quotes q WHERE q.section=totals.section
+            ORDER BY latest DESC LIMIT 30
+         )
+         FROM totals",
+    )
+    .bind(topic)
+    .fetch_all(&pool)
+    .await?;
+    for (section, amount, excerpts) in active {
+        counts.insert(section.clone(), amount);
+        quotes.insert(section, excerpts);
+    }
+    Ok(Json(SectionCounts { counts, quotes }))
 }
 
 async fn profile(
@@ -139,6 +265,84 @@ fn validate_alias(raw: &str, username: &str) -> Result<(), ApiError> {
     Ok(())
 }
 
+#[derive(FromRow)]
+struct Previous {
+    id: i32,
+    topic: String,
+    body: Option<String>,
+    parent_id: Option<i32>,
+    passage: Option<String>,
+    quote: Option<String>,
+}
+
+type Anchor = (Option<String>, Option<String>);
+
+async fn anchor_for_post(
+    tx: &mut Transaction<'_, Postgres>,
+    topic: &str,
+    input: &NewPost,
+    previous: Option<&Previous>,
+) -> Result<Anchor, ApiError> {
+    let passage = input.passage.as_deref().filter(|s| *s != "general");
+    let quote = input.quote.as_deref().map(str::trim);
+    if let Some(parent_id) = input.parent_id {
+        if !PASSAGES.contains_key(topic) {
+            return Err(ApiError(
+                StatusCode::BAD_REQUEST,
+                "Replies belong to a meeting discussion.",
+            ));
+        }
+        let parent: Option<(Option<String>, Option<String>, bool, bool)> = sqlx::query_as(
+            "SELECT passage, quote, body IS NULL, resolved FROM forum_posts
+             WHERE id=$1 AND topic=$2 AND parent_id IS NULL FOR SHARE",
+        )
+        .bind(parent_id)
+        .bind(topic)
+        .fetch_optional(&mut **tx)
+        .await?;
+        let (root_passage, root_quote, removed, resolved) =
+            parent.ok_or(ApiError(StatusCode::NOT_FOUND, "Comment not found."))?;
+        let replay = previous.is_some_and(|p| p.parent_id == Some(parent_id));
+        if !replay && (removed || resolved) {
+            let message = if removed {
+                "This comment was removed."
+            } else {
+                "Reopen this thread before replying."
+            };
+            return Err(ApiError(StatusCode::CONFLICT, message));
+        }
+        if (input.passage.is_some() && passage != root_passage.as_deref())
+            || (quote.is_some() && quote != root_quote.as_deref())
+        {
+            return Err(ApiError(
+                StatusCode::BAD_REQUEST,
+                "Replies must use the original comment's passage.",
+            ));
+        }
+        return Ok((root_passage, root_quote));
+    }
+    let source = passage
+        .map(|key| {
+            PASSAGES
+                .get(topic)
+                .and_then(|sections| sections.get(key))
+                .ok_or(ApiError(
+                    StatusCode::BAD_REQUEST,
+                    "Unknown document section.",
+                ))
+        })
+        .transpose()?;
+    if let Some(text) = quote {
+        if !(1..=500).contains(&text.chars().count()) || !source.is_some_and(|s| s.contains(text)) {
+            return Err(ApiError(
+                StatusCode::BAD_REQUEST,
+                "Select up to 500 characters from this document section.",
+            ));
+        }
+    }
+    Ok((passage.map(str::to_owned), quote.map(str::to_owned)))
+}
+
 async fn publish(
     State(pool): State<PgPool>,
     Extension(user): Extension<User>,
@@ -146,7 +350,10 @@ async fn publish(
     Json(input): Json<NewPost>,
 ) -> Result<(StatusCode, Json<Post>), ApiError> {
     if input.profile_id != user.id {
-        return Err(ApiError(StatusCode::UNAUTHORIZED, "Sign in again to continue this draft."));
+        return Err(ApiError(
+            StatusCode::UNAUTHORIZED,
+            "Sign in again to continue this draft.",
+        ));
     }
     let body = input.body.trim();
     if !(1..=2000).contains(&body.chars().count())
@@ -179,7 +386,7 @@ async fn publish(
             .fetch_optional(&mut *tx)
             .await?;
     let supplied = input.alias.as_deref().map(str::trim);
-    let alias = match current {
+    match current {
         Some(alias) => {
             if supplied.is_some_and(|name| name != alias) {
                 return Err(ApiError(
@@ -187,7 +394,6 @@ async fn publish(
                     "Use the public name already on your account.",
                 ));
             }
-            alias
         }
         None => {
             let alias = supplied.unwrap_or_default();
@@ -206,24 +412,29 @@ async fn publish(
                     "That public name is taken. Choose another.",
                 ));
             }
-            alias.to_owned()
         }
     };
-    let previous: Option<(i32, String, Option<String>)> = sqlx::query_as(
-        "SELECT id,topic,body FROM forum_posts WHERE author_id=$1 AND request_id=$2",
+    let previous: Option<Previous> = sqlx::query_as(
+        "SELECT id,topic,body,parent_id,passage,quote FROM forum_posts WHERE author_id=$1 AND request_id=$2",
     )
     .bind(user.id)
     .bind(input.request_id)
     .fetch_optional(&mut *tx)
     .await?;
-    let (id, status) = if let Some((id, old_topic, old_body)) = previous {
-        if old_topic != topic || old_body.as_deref() != Some(body) {
+    let (passage, quote) = anchor_for_post(&mut tx, &topic, &input, previous.as_ref()).await?;
+    let (id, status) = if let Some(existing) = previous {
+        if existing.topic != topic
+            || existing.body.as_deref() != Some(body)
+            || existing.passage != passage
+            || existing.quote != quote
+            || existing.parent_id != input.parent_id
+        {
             return Err(ApiError(
                 StatusCode::CONFLICT,
                 "This submission has already been processed.",
             ));
         }
-        (id, StatusCode::OK)
+        (existing.id, StatusCode::OK)
     } else {
         let recent: i64 = sqlx::query_scalar(
             "SELECT count(*) FROM forum_posts
@@ -239,33 +450,57 @@ async fn publish(
             ));
         }
         let id: i32 = sqlx::query_scalar(
-            "INSERT INTO forum_posts(topic,author_id,request_id,body) VALUES($1,$2,$3,$4) RETURNING id",
+            "INSERT INTO forum_posts(topic,author_id,request_id,body,passage,quote,parent_id)
+             VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
         )
         .bind(&topic)
         .bind(user.id)
         .bind(input.request_id)
         .bind(body)
+        .bind(passage)
+        .bind(quote)
+        .bind(input.parent_id)
         .fetch_one(&mut *tx)
         .await?;
         (id, StatusCode::CREATED)
     };
-    let created_at = sqlx::query_scalar(
-        r#"SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
-           FROM forum_posts WHERE id=$1"#,
-    )
-    .bind(id)
-    .fetch_one(&mut *tx)
-    .await?;
+    let posted: Post = sqlx::query_as(&format!(
+        "SELECT {FIELDS} FROM forum_posts p JOIN forum_profiles a ON a.user_id=p.author_id WHERE p.id=$1"
+    )).bind(id).fetch_one(&mut *tx).await?;
     tx.commit().await?;
-    Ok((
-        status,
-        Json(Post {
-            id,
-            alias,
-            body: body.to_owned(),
-            created_at,
-        }),
-    ))
+    Ok((status, Json(posted)))
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Resolution {
+    resolved: bool,
+}
+
+async fn resolve(
+    State(pool): State<PgPool>,
+    Extension(user): Extension<User>,
+    Path(id): Path<i32>,
+    Json(change): Json<Resolution>,
+) -> Result<Json<Resolution>, ApiError> {
+    let meetings: Vec<&str> = PASSAGES.keys().map(String::as_str).collect();
+    let updated = sqlx::query(
+        "UPDATE forum_posts SET resolved=$1
+        WHERE id=$2 AND body IS NOT NULL AND parent_id IS NULL AND topic=ANY($3)
+          AND (author_id=$4 OR $5)",
+    )
+    .bind(change.resolved)
+    .bind(id)
+    .bind(meetings)
+    .bind(user.id)
+    .bind(user.role == "admin")
+    .execute(&pool)
+    .await?
+    .rows_affected();
+    if updated == 0 {
+        return Err(ApiError(StatusCode::NOT_FOUND, "Comment not found."));
+    }
+    Ok(Json(change))
 }
 
 async fn remove(
@@ -292,6 +527,7 @@ async fn remove(
 pub(crate) fn public_routes() -> Router<PgPool> {
     Router::new()
         .route("/api/forum/topics", get(topics))
+        .route("/api/forum/topics/{slug}/passages", get(passage_counts))
         .route("/api/forum/topics/{slug}/posts", get(posts))
 }
 
@@ -300,6 +536,7 @@ pub(crate) fn member_routes(pool: PgPool) -> Router {
         .route("/api/forum/profile", get(profile))
         .route("/api/forum/topics/{slug}/posts", post(publish))
         .route("/api/forum/posts/{id}", delete(remove))
+        .route("/api/forum/posts/{id}/resolution", patch(resolve))
         .layer(DefaultBodyLimit::max(16384))
         .with_state(pool)
 }

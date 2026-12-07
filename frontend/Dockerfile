@@ -4,6 +4,7 @@ WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY catalog/sources.json /app/catalog/sources.json
+COPY catalog/meeting-passages.json /app/catalog/meeting-passages.json
 COPY frontend/ ./
 RUN npm run build
 

@@ -118,3 +118,11 @@ test('returns to the requested forum topic after sign-in using only local forum 
   expect(forumReturnPath('?next=' + next)).toBeNull();
  }
 });
+
+test('sign-in returns to a real meeting passage and rejects unknown or external destinations', () => {
+ expect(forumReturnPath('?next=%2Fmeetings%2Fcenter-street%23recommendation')).toBe('/meetings/center-street#recommendation');
+ expect(forumReturnPath('?next=%2Fmeetings%2Fbudget%23general')).toBe('/meetings/budget#general');
+ for (const next of ['/meetings/unknown#agenda', '/meetings/budget#council', '//external.test/meetings/budget', '/meetings/budget?x=1', '/meetings/__proto__#agenda']) {
+  expect(forumReturnPath('?next=' + encodeURIComponent(next))).toBeNull();
+ }
+});

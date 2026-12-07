@@ -1,3 +1,5 @@
+import passageText from '../../catalog/meeting-passages.json';
+
 export const sources = {
   city: 'https://manassascity.granicus.com/ViewPublisher.php?view_id=1',
   schools: 'https://www.mcpsva.org/events',
@@ -13,15 +15,16 @@ export const sources = {
 export const bodies = ['City Council', 'School Board', 'Planning Commission', 'Architectural Review Board'] as const;
 export type Body = typeof bodies[number];
 
-interface Meeting {
-  id: string;
+export type MeetingId = keyof typeof passageText;
+export type PassageId = 'agenda' | 'recommendation' | 'council' | 'participation';
+
+export interface Meeting {
+  id: MeetingId;
   title: string;
   bodies: Body[];
   type: string;
   starts: string;
   room: string;
-  item: string;
-  participation: string;
   agenda: string;
 }
 
@@ -30,22 +33,27 @@ export const meetings: Meeting[] = [
   {
     id: 'budget', title: 'School budget goals for FY 2028', bodies: ['City Council', 'School Board'],
     type: 'Joint work session', starts: '2026-12-01T17:30:00-05:00', room: 'Community Conference Room',
-    participation: 'The joint agenda listed no public-comment period or remote submission method.',
-    item: 'The joint agenda covered the school division’s budget priorities.',
     agenda: 'https://s3.amazonaws.com/granicus_production_attachments/manassascity/8b5b866e4573d8a512088fd8d7bedd9c0.pdf',
   },
   {
     id: 'main-street', title: 'Exterior alterations on Main Street', bodies: ['Architectural Review Board'],
     type: 'Archived board meeting', starts: '2026-11-17T17:30:00-05:00', room: 'Community Conference Room',
-    participation: 'The agenda included a public-comment period. It did not list a remote submission method.',
-    item: 'Agenda item 5.1 covered proposed changes to the church exterior at 9350 Main Street.',
     agenda: 'https://s3.amazonaws.com/granicus_production_attachments/manassascity/65b48ad16dce0a19ba13ee2092af6bd00.pdf',
   },
   {
     id: 'center-street', title: 'Center Street apartments and parking garage', bodies: ['Planning Commission'],
     type: 'Archived public hearing', starts: '2026-09-02T17:30:00-04:00', room: 'Council Chambers, first floor',
-    participation: 'The hearing is closed. The minutes record the public testimony.',
-    item: 'The Commission considered whether to recommend rezoning 9007 Center Street to City Council.',
     agenda: 'https://s3.amazonaws.com/granicus_production_attachments/manassascity/7c33e8ab684148a5238ded12dcddf6340.pdf',
   },
 ];
+
+export function documentPassages(id: MeetingId) {
+  return Object.entries(passageText[id]).map(([key, text]) => ({key: key as PassageId, text}));
+}
+
+export const passageHeadings: Record<PassageId, string> = {
+  agenda: 'Agenda item',
+  recommendation: 'Commission recommendation',
+  council: 'Council consideration',
+  participation: 'Public participation',
+};

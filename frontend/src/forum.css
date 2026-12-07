@@ -19,3 +19,11 @@
 .forum-composer small { margin-bottom: 10px; }
 .forum-composer button { justify-self: start; margin-top: 8px; }
 .forum-sign-in { display: inline-flex; background: #17675e; color: #fff; font-weight: 650; padding: 11px 18px; border-radius: 9px; text-decoration: none; }
+.forum-post-actions {display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.forum-post-actions:empty {display:none}
+.forum-post .forum-reply {border:0;border-left:2px solid #aac8bd;border-radius:0;box-shadow:none;margin:12px 0 0;padding:5px 0 5px 12px}
+.forum-quote,.forum-composer blockquote {border-left:3px solid #749a87;padding-left:10px;margin:8px 0;overflow-wrap:anywhere}
+.forum-quote button {display:block;text-align:left;background:transparent;border:0;padding:4px 0;color:#26594c;font-weight:500;white-space:pre-wrap}
+.forum-resolved,.forum-removed {font-size:.9rem;color:#43594b}
+
+.forum-post[data-selected] {border-color:#548371;border-left:4px solid #39745e}
