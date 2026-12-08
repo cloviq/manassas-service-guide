@@ -1,19 +1,25 @@
 # Start here · Common Ground
 
-**A resident following a decision should be able to tell who can respond, how to put input on the official record, and what happened next.** The Manassas Service Guide puts a community discussion beside the meeting passage it concerns. The official agenda, comment instructions and minutes each have a different job.
+Common Ground helps a resident follow a specific decision through the Manassas Service Guide. Each meeting record pairs a discussion with the relevant passage and links to the body responsible for the next step.
 
-## Try one decision
+## Follow the Center Street rezoning
 
-From the Guide homepage, choose **Public meetings**. Filter **Meeting archive** to **Planning Commission**, then open **Read meeting record** for Center Street. Find the Commission recommendation, open its comments, and follow **Read the Commission minutes** to the recorded vote. The November 9 Council agenda gives you an ordinance number to follow. For a **current** hearing, return to **Attend or comment remotely** and check the organizer’s notice. [Agenda](evidence-library.md#res-0001) · [Minutes](evidence-library.md#res-0002) · [Council follow-up](evidence-library.md#res-0003)
+1. From the Guide homepage, choose **Public meetings**, filter by **Planning Commission** and open **Read meeting record** for Center Street.
+2. Under **Commission recommendation**, choose **Read the Commission minutes**. The Commission voted 7–0 to recommend approval. [September 2 minutes](evidence-library.md#res-0002)
+3. Open **Council consideration**. The November 9 agenda identifies ordinance **O-2026-1280**. Use that number to look for Council’s decision in its minutes. [November 9 agenda](evidence-library.md#res-0003)
 
-Anyone can read. Posting requires a Guide account and a public name. A Guide post is visible to other readers and stays in the project database. It does not send testimony to a public body. A public name certifies neither residence nor office.
+## Where your comment goes
 
-## Read the wiki
+Anyone can read the meetings and discussions. To post, sign in with a Guide account and choose a public name. Other readers can see your name and comment. The Guide stores the discussion in its own database. An account confirms neither City residency nor an official role.
 
-- [Community & need](community-and-need.md) — whose question the Guide can answer, whose experience is missing, and what the City already provides.
-- [Evidence library](evidence-library.md) — source notes, exact passages, limits and a challenge to the hearing agenda.
-- [Design & build](design-and-build.md) — the reader’s journey, the posting boundary and the changes from the earlier Guide.
-- [Testing](testing.md) — observed technical checks and a proposed resident test with retest criteria.
-- [Stewardship & handoff](stewardship-and-handoff.md) — how to correct a record, care for public discussion, and maintain the evidence trail.
+To put input on the official record, open **Attend or comment remotely**, find the public body and follow its current notice for the hearing, deadline and submission method. You can do this without a Guide account. Posting in the Guide does not deliver your comment to the clerk.
 
-This AVT 319 wiki documents repository behavior at `7ca6bbc`, checked December 8, 2026. For local startup, use the [Guide README](../../README.md). The wiki follows the [Common Ground course brief, section 04](https://common-ground-civic-studio.web.app/#04-evidence).
+## Explore the project
+
+- [Community & need](community-and-need.md) follows the concerns residents raised about Center Street.
+- [Evidence library](evidence-library.md) identifies the documents behind the meeting records and design decisions.
+- [Design & build](design-and-build.md) explains passage discussions, saved quotations and replies.
+- [Testing](testing.md) records which paths were checked and which still need resident feedback.
+- [Stewardship & handoff](stewardship-and-handoff.md) covers corrections, moderation and privacy.
+
+[Guide README](../../README.md)

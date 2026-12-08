@@ -1,25 +1,21 @@
 # Stewardship & handoff
 
-## Keep the public record traceable
+## Updating a meeting record
 
-A student maintainer can update a meeting summary; the issuing body controls its agenda and minutes. For each edit, match the body, meeting date, case or ordinance and exact page. Keep a recommendation attributed to the Commission and any subsequent vote attributed to Council. Where minutes are missing, say which document is available and leave the outcome open. Recheck the applicable notice before describing any hearing as open. [September minutes](evidence-library.md#res-0002) · [Later Council agenda](evidence-library.md#res-0003)
+1. Match the body, date, case or ordinance number and source page. Use the minutes to attribute a motion or vote. If only an agenda is available, identify the scheduled action. Check the organizer’s current notice before describing a hearing as open. [September minutes](evidence-library.md#res-0002) · [November agenda](evidence-library.md#res-0003)
+2. Update dates, locations and links in the [meeting registry](../../frontend/src/meetingRecords.ts) and reader text in the [passage catalog](../../catalog/meeting-passages.json). Keep passage IDs stable so existing discussions stay attached. When a sentence changes, check whether saved quotations still match.
+3. Update the [source note](evidence-library.md) with the date and page. Have a second reader follow the record from the homepage on a phone-width screen, open the primary document and return to the discussion. [Testing](testing.md)
 
-1. Update the [meeting registry](../../frontend/src/meetingRecords.ts) for links, dates and rooms. Update the [shared passages](../../catalog/meeting-passages.json) for reader text. Preserve existing passage IDs so earlier discussions stay associated with their section.
-2. Review saved quotations when editing their source text. A stable section ID preserves the thread’s location, but a changed sentence may no longer match an old highlight. Keep the original source citation and check the result before publishing.
-3. Update the relevant [RES note](evidence-library.md), its date and its limitation. Have a second reader follow the homepage route, compare the passage with the original document, and check the discussion and official link on a phone-width screen. [Repeatable checks](testing.md)
+## Moderation and privacy
 
-## Care for people who post
+A public name links to a Guide account internally. Members can remove their own posts and administrators can remove others’. A removed parent can leave a placeholder so replies keep their context. A removed comment may still exist in backups. Before inviting wider participation, name a moderation contact, publish removal and appeal procedures, and set retention periods for posts and backups. [Forum handler](../../backend/src/forum.rs) · [Reply and redaction schema](../../backend/migrations/0008_meeting_discussions.sql)
 
-An alias is public and linked to a Guide account internally. Members can remove their own posts; administrators can remove others’. Removing a root can leave a placeholder so other people’s replies retain their context. Removing a displayed comment is different from guaranteeing deletion from every backup. The project has no documented residency review, verified officeholder badge or guaranteed official response. [Forum implementation](../../backend/src/forum.rs) · [Redaction and reply structure](../../backend/migrations/0008_meeting_discussions.sql)
+Keep participant names, contact details, address evidence, account information, recordings, raw notes and sensitive operational settings outside Git. Let participants review findings about their experience and obtain permission before publishing even an anonymized quotation. [Design Justice Network](evidence-library.md#res-0007)
 
-Before inviting wider participation, assign an accountable moderation contact, publish the rules for removal and appeals, and decide retention and backup handling. Ask a renter and a resident who needs assistance to review any eligibility proposal. A postal city or ZIP can span jurisdictions; a City boundary establishes a location, and a separate process would have to establish occupancy. A deed or government ID requirement would shift substantial work and risk onto the people seeking to speak. Offer private assistance, alternatives and correction if such a policy is ever approved. Keep public browsing and official comment guidance open. [Boundary source](evidence-library.md#res-0010) · [Papanek and inclusion](evidence-library.md#res-0009)
+## Future participation policies
 
-For officials who want to answer, a future steward would need to confirm office and consent, label the capacity in which someone is replying, and explain whether the reply has any relationship to an official record. Until those arrangements exist, direct time-sensitive questions to the body’s published contact.
+If residency becomes an eligibility condition, distinguish two questions. Is a location inside City limits? Does the applicant currently live there? Postal city names and ZIP codes can cross boundaries. Design a private review and correction process with renters and residents who need assistance. Offer alternatives to a deed or government ID and keep meeting records and official comment instructions open. [City boundary](evidence-library.md#res-0010) · [Papanek on inclusion](evidence-library.md#res-0009)
 
-## Evidence and AI handoff
+Before labeling someone as an official, confirm the office and the person’s consent. Identify the capacity in which they reply and explain how their response relates to the official record. [Current participation options](README.md#where-your-comment-goes)
 
-The public wiki contains citations, design decisions, aggregate technical results and proposed tasks. Keep names of testers, contact details, address evidence, account information, recordings, raw notes and sensitive operational settings outside Git. Ask permission before publishing even an anonymized quote. Let participants review a finding attributed to their experience. [Design Justice Network](evidence-library.md#res-0007)
-
-For this documentation revision, an AI assistant drafted and organized the six pages, opened the cited sources and checked the current README, code, migrations and tests. It corrected the earlier preview-only description against the persistent forum, separated the Commission vote from Council’s agenda, and labeled fixture results and untested questions. No resident interview or official reply was generated as evidence. A maintainer should repeat the source and route checks when either the meeting record or the software changes.
-
-[Start here](README.md) · [Community & need](community-and-need.md)
+[Start here](README.md)

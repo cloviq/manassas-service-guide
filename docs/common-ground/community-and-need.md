@@ -1,21 +1,15 @@
 # Community & need
 
-Consider a renter who hears that apartments and a parking garage are coming to Center Street after the Planning Commission has met. They want to know whether the project was approved and whether their concern about getting to work can still reach a decision-maker. This is a design scenario. We have no interview from that renter.
+At the September 2 Center Street hearing, one speaker supported development and wanted to know how nearby businesses would keep operating. Another raised pedestrian safety and traffic. A simple count of votes for or against would lose those distinctions. The Commission recommended advance notice and a pre-construction meeting. The minutes preserve the concerns and the recommendation, without attributing the motion to any one speaker. [Hearing minutes, pp. 8–11](evidence-library.md#res-0002)
 
-## What the record tells us
+## Which body can act?
 
-The September 2 minutes record someone supporting development while asking how nearby businesses would be protected. Another speaker raised pedestrian safety and traffic patterns. A tally of support and opposition would lose the first speaker’s condition and give the second no obvious place to follow the response. The Commission later recommended advance notice and a pre-construction meeting. The minutes establish both statements of concern and the motion; they do not establish whose testimony caused it. [RES-0002](evidence-library.md#res-0002)
+For this rezoning, the Planning Commission made a recommendation and City Council considered the ordinance. Showing the body and its action beside each passage lets readers follow the case across meetings. The type of meeting matters too. The December 1 joint Council and School Board work session listed budget discussion and adjournment, with no public-comment item. [Commission agenda](evidence-library.md#res-0001) · [Council agenda](evidence-library.md#res-0003) · [Joint session](evidence-library.md#res-0004)
 
-The City already publishes agendas, notices and minutes. The Commission could recommend rezoning; Council considers the ordinance. School Board and Council calendars have different arrangements. The joint budget work session, for example, lists discussion and adjournment, with no public-comment slot on that agenda. People can use the official channels independently of the Guide. [Commission agenda](evidence-library.md#res-0001) · [Council agenda](evidence-library.md#res-0003) · [Joint session](evidence-library.md#res-0004)
+## What residents can help answer
 
-## Whose experience is missing?
+The minutes tell us what speakers raised. They leave open who wanted to attend and what got in the way. In a resident session, ask someone to find the next step for a case they care about. Which question still lacks an answer? What would they change first?
 
-A hearing record can tell us who spoke about an issue. It cannot count people who would have spoken if they had a different shift, childcare, language support or another way to attend. Those barriers are hypotheses here. A useful next conversation would ask an affected resident to show how they currently find a hearing notice and what they do when their question remains unanswered. Give them a say in which part to change. [Design Justice Network, principles 2, 5 and 10](evidence-library.md#res-0007)
+The Design Justice Network gives people affected by a design a leading role in those choices. USAID’s Development Innovations project in Cambodia offers one example of civil-society groups defining problems with technologists. The local question is whether Manassas residents can trace a decision and reach the people responsible for it. [Design Justice Network](evidence-library.md#res-0007) · [USAID strategy](evidence-library.md#res-0005) · [Proposed resident tasks](testing.md#resident-test-to-run)
 
-USAID’s account of **Development Innovations in Cambodia** offers a practical precedent. It describes civil-society groups and technologists designing responses to local problems together. The transferable question for Manassas is who gets to define the problem. A student can connect a reader to an existing public institution; only that institution can enter testimony in its record. The Cambodian project does not establish a local need or a local partnership. [USAID’s 2020 strategy](evidence-library.md#res-0005)
-
-## What would count as success?
-
-A reader can identify the deciding body, recover the primary source for a claim, and say where an official comment goes. A neighbor might value the discussion even after a hearing closes. A clerk might reasonably object if the same screen makes a closed hearing look open. Ask both perspectives to critique the wording before calling the design successful. [Proposed testing tasks](testing.md#resident-test-to-run)
-
-[Start here](README.md) · [Evidence library](evidence-library.md)
+[Start here](README.md)

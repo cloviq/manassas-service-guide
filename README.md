@@ -16,7 +16,7 @@ is downloaded from public ArcGIS services when you run the project; see
 
 ## Community forum and public meetings
 
-[Common Ground evidence wiki](docs/common-ground/README.md) — the AVT 319 project’s sources, design decisions, testing and handoff.
+[Common Ground wiki](docs/common-ground/README.md) — follow the Center Street rezoning through the meeting records and discussion.
 
 Choose **Community forum** on the homepage or visit `/forum` to read discussions.
 Sign in with a guide account and choose a public display name to contribute.
