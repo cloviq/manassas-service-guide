@@ -1,4 +1,14 @@
 # Testing
+## December 15 revision · Where does a reply go?
+
+**Decision.** On [the original build](https://github.com/cloviq/manassas-service-guide/tree/4f6dc8b), opening the Commission recommendation discussion moved focus past the official instructions. The empty panel offered sign-in without explaining who gets a reply. The official link was visible above it at 390 px. That distinction matters when a neighbor wants to address the City.
+
+**Build.** [The reader](../../frontend/src/MeetingReader.tsx) now explains the public audience and lack of City delivery inside the discussion. “How to comment officially” leads to the existing participation section. A separate destination chooser would add a step and could disrupt selected text. The Guide maintainer should review the link whenever the directory or delivery model changes. Reverting the reader and its test restores the original behavior.
+
+**Retest.** A signed-out Chromium check used an empty fixture thread at 390 × 844. From Public meetings, filter to Planning Commission, open Center Street and activate the recommendation comment count. The focused panel now includes both the explanation and link. Tab and Enter reached the official instructions without an account. The page fit at 390 and 640 CSS pixels. Native 200% zoom, a physical phone and comprehension remain unverified. No message was sent. The production build, 74 frontend tests and browser checks at 320, 390 and 1280 px passed. [W3C Easy Checks](https://www.w3.org/WAI/test-evaluate/easy-checks/) guided focus and reflow checks.
+
+**Next check.** Ask an unfamiliar reader where a reply appears and how to reach the clerk. If confusion persists, the Guide maintainer should prototype the second-choice screen, then verify that cancel restores focus and preserves the quote. This is a follow-up after reader evidence. Codex drafted the alternatives, implemented the change and ran fixture checks. These results describe browser behavior only.
+
 
 ## Checks run December 8, 2026
 
