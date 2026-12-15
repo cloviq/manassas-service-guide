@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Center Street · Manassas Service Guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#17343a;font:1rem/1.5 system-ui,sans-serif}
+header{background:#123f40;color:white}header div,main{max-width:36rem;margin:auto;padding:1rem 1.15rem}
+header div{display:flex;align-items:center;gap:10px;font-weight:650}header span{font-size:.76rem;border:1px solid #94c6bb;padding:.18rem .48rem;border-radius:6px;margin-left:auto}
+svg{flex:none}h1{font: bold clamp(1.85rem,6vw,2.55rem)/1.08 Georgia,serif;margin:.75rem 0}h2{font-size:1.05rem;margin:0 0 .3rem}p{margin:.55rem 0 1rem}
+article,details{background:white;padding:1rem;border:1px solid #cedbd2;border-radius:14px;margin:.8rem 0}
+article p:last-child,details p:last-child{margin-bottom:0}summary{cursor:pointer;font-weight:650}details{background:#e6efea}
+small,.meta{display:block;font-size:.85rem;color:#415f5e}.meta{font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+button,textarea{font:inherit;width:100%;padding:.75rem;border:1px solid #12665b;border-radius:10px;margin:.32rem 0;min-height:46px}
+button{font-weight:650;cursor:pointer;color:white;background:#116357}button:hover{background:#08483f}
+.secondary,.back{color:#115b52;background:transparent}.secondary:hover,.back:hover{background:#e1eee8}
+.back{padding:.25rem 0;text-align:left;border:0;margin:0;width:auto}textarea{resize:vertical;min-height:7rem}
+:focus-visible{outline:3px solid #b45711;outline-offset:3px}h1:focus{outline:none}
+.warn{border-left:4px solid #ab5a1e;padding:.4rem .8rem;background:#fbefdc;margin:.9rem 0}
+footer{margin-top:1.5rem;border-top:1px solid #cedbd2;padding-top:.8rem;font-size:.83rem;color:#49605f}
+label{font-weight:700}output{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+</style>
+<header><div><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="#b6e3cf" stroke-width="2"><path d="M2 10L14 3 26 10ZM4 24H24M7 13V21M14 13V21M21 13V21"/></svg>Manassas Service Guide <span>Sample data</span></div></header>
+<main>
+<div class="meta">Public meetings &nbsp; / &nbsp; Center Street</div>
+<section id="home">
+<h1>Center Street rezoning</h1>
+<p>Planning Commission · September 2, 2026<br>Archived hearing · Community discussion</p>
+<article><h2>Apartments and parking garage</h2><p>Three neighbors weighed in on the proposal. Compare the summary with their words and flag anything that changes the meaning.</p>
+<small>All three comments are fictional. The summary is a simulation.</small></article>
+<button data-to="summary">Read the AI summary</button>
+<button class="secondary" data-to="originals">Read all 3 original comments</button>
+<details><summary>Will the City see my feedback?</summary><p>This exercise sends nothing. For an official comment, check the current hearing notice for the correct public body, case and deadline. This hearing has closed.</p></details>
+</section>
+<section id="summary" hidden>
+<button class="back" data-to="home">← Meeting</button>
+<h1>What neighbors said</h1>
+<small>Simulated AI summary · 3 sample comments · No human review</small>
+<article><h2>Housing and parking</h2><p>Neighbors support housing close to downtown and want to keep short-term parking for local businesses.</p><small>Sources cited by the summary · 01 and 02</small></article>
+<p class="warn">Two comments are cited. One is uncited. These three comments cannot establish a neighborhood consensus.</p>
+<button data-to="originals">Compare all 3 comments</button>
+<details><summary>How was this summary made?</summary><p>All three comments were supplied in this example. The simulated summary selected two themes. No vote was taken. An uncited comment may contain a concern the summary missed.</p></details>
+</section>
+<section id="originals" hidden>
+<button class="back" id="return">← Meeting</button>
+<h1>Original comments</h1>
+<p>Choose a comment to flag a missing point. These sample names and words are invented.</p>
+<div id="list"></div>
+<details><summary>What if the summary missed my point?</summary><p>Choose “Flag” under the original and describe the missing detail. If your words are missing from the source itself, ask the Guide moderator to check the source first. This demo only previews that process.</p></details>
+<button class="secondary" data-to="summary">Read the AI summary</button>
+</section>
+<section id="flag" hidden>
+<button class="back" data-to="originals">← Original comments</button>
+<h1>Flag a missing point</h1>
+<article><h2 id="who"></h2><p id="quote"></p></article>
+<p>All three originals were available. The example shows what was left out. It cannot tell us why.</p>
+<form><label for="reason">What should the summary include?</label>
+<textarea id="reason" required maxlength="500" placeholder="Use sample details only."></textarea>
+<small>For the Guide moderator · Nothing will be sent or saved beyond this page.</small>
+<button>Preview review request</button></form>
+</section>
+<section id="done" hidden>
+<button class="back" data-to="flag">← Edit request</button>
+<h1>Request preview</h1>
+<p class="warn">Demo only. Nothing was sent to the Guide or the City.</p>
+<article><h2 id="recipient"></h2><output></output></article>
+<h2>Who would respond?</h2><p>The Guide moderator would compare the original, the summary and any source rules, then publish a correction or explain why the summary stands. The original comment would stay visible.</p>
+<button id="reset">Clear preview and start over</button>
+</section>
+<footer>Independent student prototype · Fictional discussion · No City submission</footer>
+</main>
+<script>
+const comments=[
+ ['Rosa','I support adding apartments within walking distance of downtown.'],
+ ['Ben','Please keep a few short-term spaces for customers picking up orders.'],
+ ['Sam','I use a wheelchair. During construction I need a continuous step-free route from the bus stop to the shops. Parking does not solve that.']
+];
+const get=id=>document.getElementById(id), reason=get('reason'), drafts=['','',''];
+let selected=0, origin='home';
+function show(id){
+ if(id==='home'||id==='summary')origin=id;
+ get('return').textContent=origin==='home'?'← Meeting':'← AI summary';
+ for(const section of document.querySelectorAll('main section'))section.hidden=section.id!==id;
+ const heading=get(id).querySelector('h1');
+ heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);
+}
+for(const b of document.querySelectorAll('[data-to]'))b.onclick=()=>show(b.dataset.to);
+get('return').onclick=()=>show(origin);
+comments.forEach(([name,text],i)=>{
+ const card=document.createElement('article'), title=document.createElement('h2'), body=document.createElement('p'), flag=document.createElement('button');
+ title.textContent='0'+(i+1)+' · '+name+' · '+(i===2?'Uncited':'Cited');
+ body.textContent=text;flag.textContent='Flag comment 0'+(i+1);flag.className='secondary';
+ flag.onclick=()=>{selected=i;get('who').textContent=title.textContent;get('quote').textContent=text;reason.value=drafts[i];reason.setCustomValidity('');show('flag')};
+ card.append(title,body,flag);get('list').append(card);
+});
+reason.oninput=()=>{drafts[selected]=reason.value;reason.setCustomValidity('')};
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ if(!reason.value.trim()){reason.setCustomValidity('Describe the missing point.');reason.reportValidity();return}
+ get('recipient').textContent='To the Guide moderator · Comment 0'+(selected+1);
+ document.querySelector('output').textContent=reason.value.trim();show('done');
+};
+get('reset').onclick=()=>{
+ drafts.fill('');reason.value='';document.querySelector('output').textContent='';
+ document.querySelectorAll('details').forEach(d=>d.open=false);show('home');
+};
+</script>
+</html>
