@@ -61,6 +61,9 @@ test('section controls and text selection open the corresponding margin discussi
   recommendation.focus();
   await actor.keyboard('{Enter}');
   expect(window.location.hash).toBe('#recommendation');
+  const panel = within(screen.getByRole('complementary', {name: 'Comments on Commission recommendation'}));
+  expect(panel.getByText(/Anyone can read posts here.*does not send a comment to the City/)).toBeVisible();
+  expect(panel.getByRole('link', {name: 'How to comment officially'})).toHaveAttribute('href', '/meetings#remote');
   const margin = screen.getByRole('complementary', {name: 'Comments on Commission recommendation'});
   expect(margin).toHaveFocus();
   expect(screen.getByRole('link', {name: 'Read the Commission minutes'})).toHaveAttribute('href', sources.minutes);
