@@ -215,6 +215,9 @@ export default function MeetingReader({meeting}: {meeting: Meeting}) {
           {openedQuote && <button onClick={() => showComments(passage)}>All section comments</button>}
           {passage !== 'general' && <button onClick={() => showComments('general')}>Whole meeting</button>}
         </p>
+        <p>Anyone can read posts here. Posting in the Guide does not send a comment to the City.{' '}
+          <a href="/meetings#remote">How to comment officially</a>
+        </p>
         <MeetingComments slug={meeting.id} passage={passage} quote={excerpt?.text} returnPath={path + '#' + passage} focusedQuote={openedQuote || undefined}
           onChange={() => setRevision(current => current + 1)}
           onSelectQuote={text => {
