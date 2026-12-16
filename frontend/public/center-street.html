@@ -63,7 +63,11 @@ label{font-weight:700}output{display:block;overflow-wrap:anywhere;white-space:pr
 <button class="back" data-to="flag">← Edit request</button>
 <h1>Request preview</h1>
 <p class="warn">Demo only. Nothing was sent to the Guide or the City.</p>
-<article><h2 id="recipient"></h2><output></output></article>
+<article><h2 id="recipient"></h2>
+<p><strong>Original comment</strong></p>
+<p id="original-preview"></p>
+<p><strong>Your correction</strong></p>
+<output></output></article>
 <h2>Who would respond?</h2><p>The Guide moderator would compare the original, the summary and any source rules, then publish a correction or explain why the summary stands. The original comment would stay visible.</p>
 <button id="reset">Clear preview and start over</button>
 </section>
@@ -98,10 +102,11 @@ document.querySelector('form').onsubmit=e=>{
  e.preventDefault();
  if(!reason.value.trim()){reason.setCustomValidity('Describe the missing point.');reason.reportValidity();return}
  get('recipient').textContent='To the Guide moderator · Comment 0'+(selected+1);
+ get('original-preview').textContent=comments[selected][1];
  document.querySelector('output').textContent=reason.value.trim();show('done');
 };
 get('reset').onclick=()=>{
- drafts.fill('');reason.value='';document.querySelector('output').textContent='';
+ get('original-preview').textContent='';drafts.fill('');reason.value='';document.querySelector('output').textContent='';
  document.querySelectorAll('details').forEach(d=>d.open=false);show('home');
 };
 </script>
