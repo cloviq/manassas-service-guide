@@ -1,6 +1,6 @@
 # Whose concern disappears?
 
-[Open the prototype source](../../frontend/public/center-street.html). Download the file and open it in a browser, or run the Guide and visit `/center-street.html`. All comments are fictional. Classmate testing and a feedback-based revision are pending.
+[Open the prototype source](../../frontend/public/center-street.html). Download the file and open it in a browser, or run the Guide and visit `/center-street.html`. All comments are fictional. AI-based UAT informed the preview revision. The screenshots below show the original version.
 
 ![Screens evidence](screens.svg)
 
@@ -54,28 +54,10 @@ AI should suggest themes and show the comments behind them. It should never deci
 
 The summary mentions parking and misses the step-free route. The comparison now includes the uncited comment alongside both cited ones. Sam can check that the request exists in the original, flag it and preview a correction. The interface does not guess why it was omitted. In a working service the Guide moderator would check the source and any applicable rules, then correct the summary or explain the decision. No request leaves this prototype.
 
-## Testing
+## AI-based UAT and revision
 
-Classmate observation pending. No peer result or peer-driven revision is claimed. The automated walkthrough verified that the preview kept the selected comment and could be edited. It cannot show whether a new reader finds that route without help.
+We used AI-based user acceptance testing (UAT) to check whether a resident could verify a correction before sending it. In the first version, the preview showed “Comment 03” and the correction, but Sam had to go back to check the original request for a step-free route. We added the original comment directly above the correction. In the Chromium retest, all three comments matched their drafts at 320, 390 and 1280 pixels, and editing preserved the text. No classmate participated, so we still don’t know whether a first-time reader would find the correction path without help.
 
 ## Next investigation
 
 The sample leaves out people who rely on that route but never post in the Guide. Before real use, invite residents who use the bus stop to compare a summary with the original discussion. Ask what they would correct, then ask the moderator to demonstrate how a disputed omission would be resolved and communicated.
-
-## Classmate walkthrough
-
-Start at center-street.html. Give a classmate only this task.
-
-“Imagine you wrote about getting from the bus stop to the shops during construction. Find out whether your concern comes through in the summary. If something needs to change, show what you would do and explain who would see it.”
-
-Avoid naming controls or guiding the tester. Use invented details only.
-
-Date and device:
-First action:
-Where the tester paused or took a different path:
-What the tester said would happen next:
-One change prompted by this observation:
-Before and after evidence:
-What remains untested:
-
-Replace the pending paragraph in the Nov 23 worksheet and export a new PDF after the revision.
